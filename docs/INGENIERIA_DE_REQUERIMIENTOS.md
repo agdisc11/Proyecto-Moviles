@@ -200,10 +200,10 @@ Los wireframes de referencia están en la carpeta de diseños generados con **St
 
 ## 7. Requisitos funcionales (obligatorios del proyecto)
 
-- **Pantallas obligatorias:** Login ✅ · Register *(pendiente)* · Contáctame *(pendiente)*.
-- **Roles:** mínimo 2 (Explorer ✅ · Business Partner — modelado, pendiente de implementación).
+- **Pantallas obligatorias:** Login ✅ · Register ✅ · Contáctame ✅.
+- **Roles:** mínimo 2 (Explorer ✅ · Business Partner ✅ — dashboard, crear ofertas y métricas).
 - **Hardware:** mínimo 3 tipos ✅ (GPS, podómetro, cámara + vibración y sonido).
-- **Notificaciones push (FCM):** pendiente (requisito de la rúbrica; no implementado en este MVP).
+- **Notificaciones push (FCM):** ✅ código completo (servicio, canal y permiso); requiere `google-services.json` real.
 
 ---
 
@@ -216,11 +216,11 @@ Los wireframes de referencia están en la carpeta de diseños generados con **St
 | Navigation Compose | Sí | ✅ |
 | ViewModel + StateFlow (`collectAsStateWithLifecycle`) | Sí | ✅ |
 | Corrutinas (`viewModelScope`, `suspend`) | Sí | ✅ |
-| Retrofit 3 + interceptor | Sí | ✅ (configurado; backend pendiente) |
-| Sesión (DataStore/SharedPreferences detrás de abstracción) | Sí | ⚠️ pendiente |
+| Retrofit 3 + kotlinx.serialization + interceptor | Sí | ✅ |
+| Sesión (DataStore detrás de abstracción) | Sí | ✅ |
 | Inyección de dependencias Hilt | Sí | ✅ |
 | Room (SQLite) | Sí | ✅ |
-| Notificaciones Push (FCM) | Sí | ⚠️ pendiente |
+| Notificaciones Push (FCM) | Sí | ✅ (código; requiere `google-services.json` real) |
 | Hardware | Sí | ✅ |
 | Git + GitHub (commits frecuentes) | Sí | ✅ |
 | Version Catalog (`libs.versions.toml`) | Sí | ✅ |
@@ -232,4 +232,4 @@ Los wireframes de referencia están en la carpeta de diseños generados con **St
 - La app consumirá una **API REST propia** (Node/Express, Spring Boot, FastAPI o Ktor) desplegada con **HTTPS**.
 - Autenticación con **JWT**; las peticiones envían `Authorization: Bearer <token>` mediante un **interceptor de OkHttp**.
 - Endpoints mínimos: `auth`, `users/me`, `contact`, `devices`, y CRUD de los recursos de cada proceso (recorridos, lugares, ofertas).
-- **Estado actual:** el MVP persiste en **Room** local y usa ofertas *seed*; la conexión al backend queda como siguiente iteración.
+- **Estado actual:** el MVP persiste en **Room** local y usa ofertas *seed*; la capa de red (Retrofit 3 + kotlinx.serialization + interceptor + sesión) está completa y, si la API no está desplegada, cae a un **fallback demo** (marcado con `TODO`) para poder probar la app.

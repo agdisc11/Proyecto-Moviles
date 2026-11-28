@@ -8,37 +8,52 @@ Plataforma móvil de **exploración urbana y promoción local** para Android nat
 
 ## 📱 Roles
 
-| Rol | Descripción |
+| Rol | Funcionalidades |
 | --- | --- |
-| **Explorer** | Camina, registra recorridos GPS con pasos, guarda lugares visitados con foto y descubre ofertas/establecimientos cercanos. |
-| **Business Partner** | Promociona su establecimiento, crea ofertas geolocalizadas y consulta métricas (alcance previsto; entidad `Offer` ya modelada). |
+| **Explorer** | Recorridos GPS con pasos, guardar lugares con foto, alertas de proximidad, descubrir ofertas, historial y estadísticas. |
+| **Business Partner** | Dashboard de negocio, crear ofertas geolocalizadas y consultar métricas de publicaciones. |
+
+> En modo demo (sin backend), inicia sesión con un correo que empiece por **`business`** (ej. `business@andara.app`) para entrar como **Business Partner**; cualquier otro correo entra como **Explorer**.
 
 ---
 
-## ✨ Funcionalidades del MVP (Explorer)
+## ✨ Funcionalidades
 
-- **Login** y pantalla de **Permisos** (ubicación, cámara, actividad física).
-- **Dashboard** con pasos del día y acceso a todos los módulos.
-- **Recorrido en vivo**: iniciar / pausar / reanudar / finalizar, con ruta GPS (polilínea), distancia y pasos en tiempo real.
-- **Guardar lugar**: cámara (CameraX) + ubicación puntual + foto, con feedback táctil y sonoro.
-- **Alerta de proximidad** a lugares guardados y ofertas (vibración + sonido).
-- **Descubrir**: mapa (osmdroid / OpenStreetMap) con ofertas y lugares.
-- **Historial** y **Estadísticas** persistidos con Room.
-- **Perfil y ajustes** con gestión de permisos.
+### Autenticación y sesión
+- **Login** y **Register** con validación en el ViewModel y errores del servidor visibles en la UI.
+- Sesión persistida en **DataStore** detrás de una abstracción (`SessionManager`), con **token** que viaja en `Authorization: Bearer <token>` mediante un **interceptor de OkHttp**.
+- **Logout** que limpia la sesión y redirige a Login (sin volver con Atrás); un **401** cierra la sesión y regresa al Login.
+- **Navegación por rol**: Explorer → Dashboard, Business Partner → Dashboard de negocio.
+
+### Explorer
+- Dashboard con pasos del día.
+- **Recorrido en vivo** (iniciar / pausar / reanudar / finalizar) con ruta GPS y pasos.
+- **Guardar lugar** con cámara + ubicación + feedback táctil/sonoro.
+- **Alerta de proximidad** a lugares y ofertas.
+- **Descubrir** (mapa), **Historial** y **Estadísticas**.
+
+### Business Partner
+- **Dashboard** con métricas y listado de ofertas.
+- **Crear oferta** geolocalizada (persistida en Room).
+
+### Contáctame
+- Formulario que envía el mensaje a la API y botones para abrir **correo / teléfono / WhatsApp** con Intents.
+
+### Notificaciones push (FCM)
+- Servicio `FirebaseMessagingService`, canal propio, permiso `POST_NOTIFICATIONS` (Android 13+).
+- ⚠️ Incluye un `google-services.json` **placeholder**: reemplázalo por el de tu proyecto Firebase para que lleguen notificaciones reales.
 
 ---
 
-## 🛠️ Hardware integrado (3+ tipos)
+## 🛠️ Hardware integrado (5 tipos)
 
 | Hardware | Patrón | Capa |
 | --- | --- | --- |
-| **GPS** (`FusedLocationProviderClient`) | `callbackFlow` + `shareIn` (flujo continuo) y `suspendCancellableCoroutine` (ubicación puntual) | `core/hardware/location` |
+| **GPS** (`FusedLocationProviderClient`) | `callbackFlow` + `shareIn` y `suspendCancellableCoroutine` | `core/hardware/location` |
 | **Podómetro** (`SensorManager`) | `callbackFlow` + `trySend` + `awaitClose` | `core/hardware/sensor` |
-| **Cámara** (CameraX `takePicture`) | `suspendCancellableCoroutine` + `OnImageSavedCallback` | `core/hardware/camera` |
-| **Vibración** (`Vibrator`/`VibratorManager`) | `suspend` + `try/finally` | `core/hardware/actuator` |
-| **Sonido** (`ToneGenerator`) | `suspend` + `try/finally` (libera recurso) | `core/hardware/actuator` |
-
-El acceso al hardware vive en la capa de datos y se consume desde `ExplorerRepositoryImpl`; **nunca** desde `domain` ni directamente desde Compose/ViewModel.
+| **Cámara** (CameraX) | `suspendCancellableCoroutine` + `OnImageSavedCallback` | `core/hardware/camera` |
+| **Vibración** | `suspend` + `try/finally` | `core/hardware/actuator` |
+| **Sonido** (`ToneGenerator`) | `suspend` + `try/finally` | `core/hardware/actuator` |
 
 ---
 
@@ -49,22 +64,25 @@ MVVM + Clean Architecture + Hilt:
 ```
 app/src/main/java/com/upchiapas/kt_demohilt/
 ├── core/
-│   ├── di/            # Módulos Hilt (@Binds / @Provides)
-│   ├── hardware/      # DataSources y actuadores (location, sensor, camera, actuator)
-│   ├── map/           # Wrapper de osmdroid para Compose
-│   ├── permissions/   # Permisos en runtime (Compose)
-│   └── navigation/    # Rutas + NavHost
-├── features/explorer/
-│   ├── data/          # Room (entidades, DAOs, DB, mappers) + RepositoryImpl
-│   ├── domain/        # entidades, repositorio (interfaz), casos de uso
-│   ├── presentation/  # viewmodels + screens + components
-│   └── di/            # módulos de la feature
-└── ui/theme/          # Tema Andara (paleta botanical-lilac)
+│   ├── di/            # Hilt (@Binds/@Provides), OkHttp, Retrofit, scope
+│   ├── hardware/      # GPS, sensor, cámara, actuadores
+│   ├── network/       # interceptor de auth, config de API
+│   ├── session/       # SessionManager (DataStore)
+│   ├── notifications/ # FCM service + canal
+│   ├── map/           # osmdroid
+│   ├── permissions/   # permisos runtime
+│   └── navigation/    # rutas + NavHost
+├── features/
+│   ├── auth/          # login/register/sesión
+│   ├── explorer/      # recorridos, lugares, ofertas, proximidad
+│   ├── contact/       # contáctame
+│   └── businesspartner/  # dashboard + crear ofertas + métricas
+└── ui/theme/          # tema Andara
 ```
 
-- Composables **sin lógica**, observan `StateFlow` con `collectAsStateWithLifecycle()`.
-- `UiState` inmutable + `MutableStateFlow` privado.
-- Los ViewModels consumen **solo casos de uso**; las interfaces de repositorio viven en `domain` y sus implementaciones en `data`.
+- Composables **sin lógica**, `StateFlow` observado con `collectAsStateWithLifecycle`, `UiState` inmutable y `MutableStateFlow` privado.
+- ViewModels consumen **solo casos de uso**; interfaces de repositorio en `domain`, implementaciones en `data`.
+- DTOs `@Serializable` que no salen de `data` (mappers hacia dominio).
 
 ---
 
@@ -72,15 +90,14 @@ app/src/main/java/com/upchiapas/kt_demohilt/
 
 | Aspecto | Tecnología |
 | --- | --- |
-| UI | Jetpack Compose + Material 3 |
-| Navegación | Navigation Compose |
+| UI / Navegación | Compose + Material 3 / Navigation Compose |
 | DI | Hilt (+ KSP) |
-| Persistencia | Room (SQLite) |
-| Red | Retrofit 3 + Gson (preparado para backend propio con interceptor) |
+| Red | Retrofit 3 + **kotlinx.serialization** + OkHttp + interceptor |
+| Persistencia | Room + **DataStore** |
 | Mapa | osmdroid (OpenStreetMap) |
-| Cámara | CameraX |
-| Ubicación | Play Services Location |
-| Async | Coroutines + Flow (`StateFlow`, `callbackFlow`, `shareIn`) |
+| Cámara / Ubicación | CameraX / Play Services Location |
+| Notificaciones | Firebase Cloud Messaging |
+| Async | Coroutines + Flow |
 | Build | Version Catalog (`libs.versions.toml`) |
 
 ---
@@ -88,42 +105,38 @@ app/src/main/java/com/upchiapas/kt_demohilt/
 ## ▶️ Cómo ejecutar
 
 1. Abre el proyecto en Android Studio (JDK 21, SDK 37, `minSdk 26`).
-2. Sincroniza Gradle (descarga CameraX, Play Services, Room y osmdroid).
-3. Ejecuta en un emulador/dispositivo con **Play Services** y sensores.
-4. Flujo: *Login → Permisos (conceder) → Dashboard → Mapa en vivo / Guardar lugar / Descubrir / Historial / Estadísticas*.
+2. Sincroniza Gradle.
+3. (Opcional) Sustituye `app/google-services.json` por el de tu proyecto Firebase.
+4. Ejecuta en un emulador/dispositivo con Play Services.
 
 ```bash
-# Compilar APK de depuración
-./gradlew :app:assembleDebug
-# APK resultante: app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:assembleDebug     # APK: app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:testDebugUnitTest          # unitarias + Robolectric
+./gradlew :app:connectedDebugAndroidTest  # instrumentadas
 ```
 
 ### API REST
 
-- **URL**: `https://api.andara.example.com` *(pendiente de despliegue — el MVP actual persiste en Room local y usa ofertas seed; Retrofit 3 ya está configurado para conectarse con un interceptor `Authorization: Bearer <token>`).*
-- Endpoints mínimos previstos: `auth`, `users/me`, `contact`, `devices`, y CRUD de recorridos/lugares/ofertas.
+- **URL**: `https://api.andara.example.com/` (configurable en `core/network/ApiConfig.kt`).
+- Endpoints previstos: `auth/login`, `auth/register`, `users/me`, `contact`, `devices`, y CRUD de recursos.
+- **Modo demo**: si la API no responde (`IOException`), el repositorio cae a una sesión local para poder probar la app. Retira el fallback (marcado con `TODO`) al desplegar el backend.
 
 ---
 
 ## ✅ Pruebas
 
-```bash
-# Unitarias + Robolectric (JVM)
-./gradlew :app:testDebugUnitTest
+13 pruebas en verde (casos de uso con fakes, ViewModel, hardware con Robolectric, mappers y Haversine):
 
-# Instrumentadas (emulador/dispositivo)
-./gradlew :app:connectedDebugAndroidTest
-```
-
-Cobertura:
-- Caso de uso (`StartRouteUseCase`) con **fake** del repositorio.
-- ViewModel (`DashboardViewModel`) con fakes.
-- `SensorDataSource` (Robolectric + `ShadowSensorManager`).
-- `LocationDataSource.getCurrentLocation()` (Robolectric + Mockito).
-- Mappers Room↔dominio y cálculo de distancia (Haversine).
+| Suite | Tipo |
+| --- | --- |
+| `LoginUseCaseTest`, `StartRouteUseCaseTest` | casos de uso (fakes) |
+| `DashboardViewModelTest` | ViewModel (fakes) |
+| `SensorDataSourceImplTest` | Robolectric |
+| `LocationDataSourceImplTest` | Robolectric + Mockito |
+| `LocalMappersTest`, `GeoPointTest` | lógica pura |
 
 ---
 
 ## 🖼️ Diseño
 
-El diseño visual sigue el **Andara Design System** (paleta *Iris Shadow / Soft Lilac / Sage Bloom / Olive Field / Forest Silence*, tipografía *Plus Jakarta Sans*, radios 24 px). Los wireframes de referencia están en `docs/` y en los stickers HTML generados con Stitch.
+Diseño basado en el **Andara Design System** (paleta *Iris Shadow / Soft Lilac / Sage Bloom / Olive Field / Forest Silence*, radios 24 px). Wireframes de referencia en `docs/` y stickers HTML de Stitch.
