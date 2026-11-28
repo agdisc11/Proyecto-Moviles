@@ -1,0 +1,15 @@
+package com.upchiapas.kt_demohilt.features.explorer.data.datasources.local.entities
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "offers")
+data class OfferEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val businessName: String,
+    val title: String,
+    val description: String,
+    val latitude: Double,
+    val longitude: Double,
+    val radiusMeters: Double,
+)
