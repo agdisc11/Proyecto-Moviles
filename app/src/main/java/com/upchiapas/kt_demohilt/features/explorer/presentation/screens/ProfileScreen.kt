@@ -1,6 +1,5 @@
 package com.upchiapas.kt_demohilt.features.explorer.presentation.screens
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,17 +19,24 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.upchiapas.kt_demohilt.core.navigation.Routes
+import com.upchiapas.kt_demohilt.features.auth.presentation.viewmodels.SessionViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     onNavigate: (String) -> Unit,
     onBack: () -> Unit,
+    viewModel: SessionViewModel = hiltViewModel(),
 ) {
+    val session by viewModel.session.collectAsStateWithLifecycle()
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
@@ -53,20 +59,28 @@ fun ProfileScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Spacer(Modifier.height(24.dp))
-                Text("Sofía", style = MaterialTheme.typography.headlineLarge)
                 Text(
-                    "sofia@andara.app",
+                    session?.name ?: "Explorador",
+                    style = MaterialTheme.typography.headlineLarge,
+                )
+                Text(
+                    session?.email ?: "",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(32.dp))
+                OutlinedButton(
+                    onClick = { onNavigate(Routes.CONTACT) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Contáctame") }
+                Spacer(Modifier.height(12.dp))
                 OutlinedButton(
                     onClick = { onNavigate(Routes.PERMISSIONS) },
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("Permisos y estados") }
                 Spacer(Modifier.height(12.dp))
                 Button(
-                    onClick = { onNavigate(Routes.LOGIN) },
+                    onClick = viewModel::logout,
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("Cerrar sesión") }
             }

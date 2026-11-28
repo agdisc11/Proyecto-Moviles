@@ -3,6 +3,7 @@ package com.upchiapas.kt_demohilt.core.navigation
 /** Rutas de navegación de Andara (Explorer). */
 object Routes {
     const val LOGIN = "login"
+    const val REGISTER = "register"
     const val PERMISSIONS = "permissions"
     const val DASHBOARD = "dashboard"
     const val DISCOVER = "discover"
@@ -12,6 +13,9 @@ object Routes {
     const val HISTORY = "history"
     const val STATS = "stats"
     const val PROFILE = "profile"
+    const val CONTACT = "contact"
+    const val BP_DASHBOARD = "bp_dashboard"
+    const val CREATE_OFFER = "create_offer"
 
     fun routeSummary(routeId: Long): String = "route_summary/$routeId"
 }

@@ -1,4 +1,4 @@
-package com.upchiapas.kt_demohilt.features.explorer.presentation.screens
+package com.upchiapas.kt_demohilt.features.auth.presentation.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.upchiapas.kt_demohilt.core.navigation.Routes
-import com.upchiapas.kt_demohilt.features.explorer.presentation.viewmodels.LoginViewModel
+import com.upchiapas.kt_demohilt.features.auth.presentation.viewmodels.LoginViewModel
 
 @Composable
 fun LoginScreen(
@@ -62,17 +62,29 @@ fun LoginScreen(
                 onValueChange = viewModel::onEmailChange,
                 label = { Text("Correo") },
                 singleLine = true,
+                isError = uiState.emailError != null,
+                supportingText = { uiState.emailError?.let { Text(it) } },
                 modifier = Modifier.fillMaxWidth(),
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
             OutlinedTextField(
                 value = uiState.password,
                 onValueChange = viewModel::onPasswordChange,
                 label = { Text("Contraseña") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
+                isError = uiState.passwordError != null,
+                supportingText = { uiState.passwordError?.let { Text(it) } },
                 modifier = Modifier.fillMaxWidth(),
             )
+            if (uiState.serverError != null) {
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    uiState.serverError.orEmpty(),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
             Spacer(Modifier.height(24.dp))
             Button(
                 onClick = viewModel::login,
@@ -85,7 +97,7 @@ fun LoginScreen(
                     Text("Iniciar sesión")
                 }
             }
-            TextButton(onClick = { /* TODO: registro */ }) {
+            TextButton(onClick = { onNavigate(Routes.REGISTER) }) {
                 Text("Crear cuenta")
             }
         }

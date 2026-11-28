@@ -4,6 +4,8 @@ plugins {
     // Activa Hilt y KSP
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt.android)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -88,6 +90,19 @@ dependencies {
 
     // osmdroid (mapas OpenStreetMap)
     implementation(libs.osmdroid.android)
+
+    // kotlinx.serialization + OkHttp (red de Andara)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.retrofit.converter.kotlinx.serialization)
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging.interceptor)
+
+    // DataStore (sesión)
+    implementation(libs.androidx.datastore.preferences)
+
+    // Firebase (notificaciones push)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

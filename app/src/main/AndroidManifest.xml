@@ -14,6 +14,9 @@
     <!-- Actividad física (podómetro) -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
 
+    <!-- Notificaciones push (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- Vibración (feedback táctil) -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
@@ -57,6 +60,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Servicio de notificaciones push (FCM) -->
+        <service
+            android:name=".core.notifications.AndaraMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="andara_general" />
     </application>
 
 </manifest>

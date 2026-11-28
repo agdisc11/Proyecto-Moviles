@@ -13,5 +13,8 @@ interface OfferDao {
     fun observeAll(): Flow<List<OfferEntity>>
 
     @Insert
+    suspend fun insert(offer: OfferEntity): Long
+
+    @Insert
     suspend fun insertAll(offers: List<OfferEntity>)
 }

@@ -22,13 +22,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.upchiapas.kt_demohilt.core.navigation.Routes
 import com.upchiapas.kt_demohilt.core.permissions.AppPermissions
 import com.upchiapas.kt_demohilt.core.permissions.rememberPermissionRequester
+import com.upchiapas.kt_demohilt.core.session.UserRole
+import com.upchiapas.kt_demohilt.features.auth.presentation.viewmodels.SessionViewModel
 
 @Composable
-fun PermissionsScreen(onNavigate: (String) -> Unit) {
+fun PermissionsScreen(
+    onNavigate: (String) -> Unit,
+    sessionViewModel: SessionViewModel = hiltViewModel(),
+) {
     val permissions = rememberPermissionRequester()
+    val session by sessionViewModel.session.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         permissions.request(AppPermissions.all.toTypedArray())
@@ -82,7 +90,12 @@ fun PermissionsScreen(onNavigate: (String) -> Unit) {
             Button(
                 onClick = {
                     if (allGranted) {
-                        onNavigate(Routes.DASHBOARD)
+                        val destination = if (session?.role == UserRole.BUSINESS_PARTNER) {
+                            Routes.BP_DASHBOARD
+                        } else {
+                            Routes.DASHBOARD
+                        }
+                        onNavigate(destination)
                     } else {
                         permissions.request(AppPermissions.all.toTypedArray())
                     }

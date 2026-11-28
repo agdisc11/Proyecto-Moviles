@@ -22,8 +22,12 @@ object AppPermissions {
     /** Actividad física (podómetro). Solo se pide en API 29+. */
     val activityRecognition: Array<String> = arrayOf(Manifest.permission.ACTIVITY_RECOGNITION)
 
+    /** Notificaciones push (Android 13+). */
+    val notifications: Array<String> = arrayOf(Manifest.permission.POST_NOTIFICATIONS)
+
     /** Todos los permisos runtime que la app puede solicitar. */
-    val all: List<String> = (location + camera + activityRecognition).distinct()
+    val all: List<String> =
+        (location + camera + activityRecognition + notifications).distinct()
 
     /** Texto de rationale para la pantalla de permisos. */
     val rationale: Map<String, String> = mapOf(
@@ -36,5 +40,7 @@ object AppPermissions {
             "Andara usa la cámara para fotografiar los lugares que guardas.",
         Manifest.permission.ACTIVITY_RECOGNITION to
             "Andara cuenta tus pasos para medir tu actividad durante el recorrido.",
+        Manifest.permission.POST_NOTIFICATIONS to
+            "Andara te avisa de ofertas y lugares cercanos con notificaciones.",
     )
 }
