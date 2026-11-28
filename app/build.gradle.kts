@@ -36,6 +36,11 @@ android {
     buildFeatures {
         compose = true
     }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
 }
 
 kotlin {
@@ -67,7 +72,27 @@ dependencies {
     implementation(libs.hilt.android.testing)
     ksp(libs.hilt.compiler)                                         // KSP
 
+    // CameraX (captura de fotografía del lugar / establecimiento)
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+
+    // Play Services Location (GPS)
+    implementation(libs.play.services.location)
+
+    // Room (persistencia local de recorridos, lugares, ofertas y métricas)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+
+    // osmdroid (mapas OpenStreetMap)
+    implementation(libs.osmdroid.android)
+
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.mockito.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
