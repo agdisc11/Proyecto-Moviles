@@ -70,6 +70,11 @@ fun ProfileScreen(
                 )
                 Spacer(Modifier.height(32.dp))
                 OutlinedButton(
+                    onClick = { onNavigate(Routes.HISTORY) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Guardados e historial") }
+                Spacer(Modifier.height(12.dp))
+                OutlinedButton(
                     onClick = { onNavigate(Routes.CONTACT) },
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("Contáctame") }

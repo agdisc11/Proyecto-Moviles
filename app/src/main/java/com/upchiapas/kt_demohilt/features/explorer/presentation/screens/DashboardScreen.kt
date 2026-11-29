@@ -1,6 +1,8 @@
 package com.upchiapas.kt_demohilt.features.explorer.presentation.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -8,27 +10,52 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DirectionsWalk
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.LocalFireDepartment
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.upchiapas.kt_demohilt.core.navigation.Routes
+import com.upchiapas.kt_demohilt.core.ui.formatKm
+import com.upchiapas.kt_demohilt.core.ui.formatSteps
 import com.upchiapas.kt_demohilt.features.explorer.presentation.viewmodels.DashboardViewModel
+import com.upchiapas.kt_demohilt.ui.components.buttons.AndaraButton
+import com.upchiapas.kt_demohilt.ui.components.buttons.AndaraButtonStyle
+import com.upchiapas.kt_demohilt.ui.components.cards.AndaraCard
+import com.upchiapas.kt_demohilt.ui.components.cards.OfferCard
+import com.upchiapas.kt_demohilt.ui.components.cards.StatTile
+import com.upchiapas.kt_demohilt.ui.components.progress.StepsRing
+import com.upchiapas.kt_demohilt.ui.theme.Spacing
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 private const val STEP_GOAL = 10_000
+
+private fun greetingForHour(hour: Int) = when {
+    hour < 12 -> "Buenos días"
+    hour < 19 -> "Buenas tardes"
+    else -> "Buenas noches"
+}
 
 @Composable
 fun DashboardScreen(
@@ -36,107 +63,102 @@ fun DashboardScreen(
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val greeting = remember { greetingForHour(LocalTime.now().hour) }
+    val today = remember {
+        LocalDate.now()
+            .format(DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", Locale.forLanguageTag("es-MX")))
+            .replaceFirstChar { it.uppercase() }
+    }
+    val firstName = uiState.userName.substringBefore(" ").trim()
+    val title = if (firstName.isEmpty()) "¡$greeting!" else "¡$greeting, $firstName!"
+    val goalPercent = (uiState.steps * 100 / STEP_GOAL).coerceAtMost(100)
 
-    Surface(modifier = Modifier.fillMaxSize()) {
+    Box(
+        Modifier.fillMaxSize().background(
+            Brush.verticalGradient(
+                listOf(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f), MaterialTheme.colorScheme.surface),
+            ),
+        ),
+    ) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
+            modifier = Modifier.fillMaxSize().statusBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = Spacing.pageMargin, vertical = Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
-            Text("¡Buenos días, Sofía!", style = MaterialTheme.typography.headlineLarge)
-            Text(
-                "Walk. Discover. Connect.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Column {
+                Text(today, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(title, style = MaterialTheme.typography.headlineLarge)
+            }
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                ),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(20.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    CircularProgressIndicator(
-                        progress = { (uiState.steps.toFloat() / STEP_GOAL).coerceIn(0f, 1f) },
-                        modifier = Modifier.size(88.dp),
-                        strokeWidth = 8.dp,
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                StepsRing(steps = uiState.steps, goal = STEP_GOAL, icon = Icons.Outlined.DirectionsWalk)
+            }
+
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                StatTile(
+                    "${uiState.estimatedCalories} kcal", "Calorías",
+                    icon = Icons.Outlined.LocalFireDepartment,
+                )
+                StatTile(
+                    formatKm(uiState.estimatedDistanceMeters), "Distancia",
+                    icon = Icons.Outlined.Straighten,
+                )
+                StatTile("$goalPercent %", "De la meta", icon = Icons.Outlined.Flag)
+            }
+
+            val route = uiState.activeRoute
+            if (route != null) {
+                AndaraCard(Modifier.fillMaxWidth()) {
+                    Text("Recorrido en curso", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "${formatKm(route.totalDistanceMeters.toDouble())} · ${formatSteps(route.totalSteps)} pasos",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Column(Modifier.padding(start = 20.dp)) {
-                        Text(
-                            "%,d".format(uiState.steps),
-                            style = MaterialTheme.typography.headlineLarge,
-                        )
-                        Text("pasos hoy", style = MaterialTheme.typography.bodyMedium)
-                        Text(
-                            "Meta: ${"%,d".format(STEP_GOAL)}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    Spacer(Modifier.height(12.dp))
+                    AndaraButton(
+                        "Continuar recorrido", onClick = { onNavigate(Routes.LIVE_MAP) },
+                        modifier = Modifier.fillMaxWidth(), leadingIcon = Icons.Outlined.PlayArrow,
+                    )
                 }
+            } else {
+                AndaraButton(
+                    "Iniciar recorrido", onClick = { onNavigate(Routes.LIVE_MAP) },
+                    modifier = Modifier.fillMaxWidth(), leadingIcon = Icons.Outlined.PlayArrow,
+                )
             }
 
-            uiState.activeRoute?.let { route ->
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(20.dp)) {
-                        Text("Recorrido en curso", style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            "${route.totalDistanceMeters / 1000f} km · ${route.totalSteps} pasos",
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        Button(
-                            onClick = { onNavigate(Routes.LIVE_MAP) },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text("Continuar recorrido")
-                        }
-                    }
-                }
-            }
-
-            Button(
-                onClick = { onNavigate(Routes.LIVE_MAP) },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(if (uiState.activeRoute == null) "Iniciar recorrido" else "Ir al mapa en vivo")
-            }
-            Button(
-                onClick = { onNavigate(Routes.DISCOVER) },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text("Descubrir lugares y ofertas")
-            }
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Button(
-                    onClick = { onNavigate(Routes.HISTORY) },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text("Historial")
-                }
-                Button(
-                    onClick = { onNavigate(Routes.STATS) },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text("Estadísticas")
-                }
+                Text("Cerca de ti", style = MaterialTheme.typography.titleMedium)
+                AndaraButton(
+                    "Explorar mapa", onClick = { onNavigate(Routes.DISCOVER) },
+                    style = AndaraButtonStyle.Text,
+                )
             }
-            Button(
-                onClick = { onNavigate(Routes.PROFILE) },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text("Perfil y ajustes")
+            if (uiState.offers.isEmpty()) {
+                Text(
+                    "Aún no hay ofertas cerca. Explora el mapa para descubrir lugares.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(uiState.offers.take(6)) { offer ->
+                        OfferCard(
+                            name = offer.businessName,
+                            subtitle = offer.title,
+                            badge = null,
+                            imageUrl = null,
+                            onClick = { onNavigate(Routes.DISCOVER) },
+                            modifier = Modifier.width(170.dp),
+                        )
+                    }
+                }
             }
         }
     }
