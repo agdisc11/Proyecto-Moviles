@@ -15,6 +15,12 @@ private val AndaraLightColorScheme = lightColorScheme(
     onSecondary = LightOnSecondary,
     secondaryContainer = LightSecondaryContainer,
     onSecondaryContainer = LightOnSecondaryContainer,
+    tertiary = LightTertiary,
+    onTertiary = LightOnTertiary,
+    tertiaryContainer = LightTertiaryContainer,
+    onTertiaryContainer = LightOnTertiaryContainer,
+    background = LightSurface,
+    onBackground = LightOnSurface,
     surface = LightSurface,
     surfaceContainerLow = LightSurfaceContainerLow,
     surfaceContainer = LightSurfaceContainer,
@@ -36,6 +42,12 @@ private val AndaraDarkColorScheme = darkColorScheme(
     onSecondary = DarkOnSecondary,
     secondaryContainer = DarkSecondaryContainer,
     onSecondaryContainer = DarkOnSecondaryContainer,
+    tertiary = DarkTertiary,
+    onTertiary = DarkOnTertiary,
+    tertiaryContainer = DarkTertiaryContainer,
+    onTertiaryContainer = DarkOnTertiaryContainer,
+    background = DarkSurface,
+    onBackground = DarkOnSurface,
     surface = DarkSurface,
     surfaceContainerLow = DarkSurfaceContainerLow,
     surfaceContainer = DarkSurfaceContainer,
@@ -48,10 +60,6 @@ private val AndaraDarkColorScheme = darkColorScheme(
     onError = DarkOnError,
 )
 
-/**
- * Tema de Andara: paleta botanical-lilac con adaptive light/dark.
- * Se desactiva el color dinámico para preservar la identidad de marca.
- */
 @Composable
 fun Kt_demohiltTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -60,6 +68,7 @@ fun Kt_demohiltTheme(
     MaterialTheme(
         colorScheme = if (darkTheme) AndaraDarkColorScheme else AndaraLightColorScheme,
         typography = Typography,
+        shapes = AndaraShapes,
         content = content,
     )
 }
