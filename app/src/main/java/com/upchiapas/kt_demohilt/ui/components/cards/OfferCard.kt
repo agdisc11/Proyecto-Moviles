@@ -19,11 +19,10 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.upchiapas.kt_demohilt.ui.components.chips.AndaraBadge
 
-/** Tarjeta de "Cerca de ti": foto, nombre, distancia y etiqueta de oferta ("2x1 Café", "-15%"). */
 @Composable
 fun OfferCard(
     name: String,
-    distance: String,
+    subtitle: String,
     badge: String?,
     imageUrl: String?,
     onClick: () -> Unit,
@@ -48,7 +47,10 @@ fun OfferCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(distance, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                subtitle, style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+            )
             if (badge != null) AndaraBadge(badge)
         }
     }

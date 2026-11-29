@@ -1,13 +1,22 @@
 package com.upchiapas.kt_demohilt.core.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.upchiapas.kt_demohilt.features.auth.presentation.screens.LoginScreen
@@ -25,6 +34,24 @@ import com.upchiapas.kt_demohilt.features.explorer.presentation.screens.StatsScr
 import com.upchiapas.kt_demohilt.features.contact.presentation.screens.ContactScreen
 import com.upchiapas.kt_demohilt.features.businesspartner.presentation.screens.BpDashboardScreen
 import com.upchiapas.kt_demohilt.features.businesspartner.presentation.screens.CreateOfferScreen
+import com.upchiapas.kt_demohilt.ui.components.navigation.AndaraBottomBar
+import com.upchiapas.kt_demohilt.ui.components.navigation.AndaraTab
+import com.upchiapas.kt_demohilt.ui.theme.Spacing
+
+
+private val TAB_BY_ROUTE = mapOf(
+    Routes.DASHBOARD to AndaraTab.Home,
+    Routes.DISCOVER to AndaraTab.Discover,
+    Routes.STATS to AndaraTab.Stats,
+    Routes.PROFILE to AndaraTab.Profile,
+)
+
+private fun AndaraTab.route(): String = when (this) {
+    AndaraTab.Home -> Routes.DASHBOARD
+    AndaraTab.Discover -> Routes.DISCOVER
+    AndaraTab.Stats -> Routes.STATS
+    AndaraTab.Profile -> Routes.PROFILE
+}
 
 @Composable
 fun AppNavHost(
@@ -32,6 +59,8 @@ fun AppNavHost(
 ) {
     val navController = rememberNavController()
     val session by sessionViewModel.session.collectAsStateWithLifecycle()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val selectedTab = TAB_BY_ROUTE[backStackEntry?.destination?.route]
 
     // Redirección por sesión: logout/401 -> Login; sesión activa en pantalla de auth -> Dashboard.
     LaunchedEffect(session) {
@@ -46,77 +75,110 @@ fun AppNavHost(
         }
     }
 
-    NavHost(navController = navController, startDestination = Routes.LOGIN) {
-        composable(Routes.LOGIN) {
-            LoginScreen(
-                onNavigate = { route ->
-                    navController.navigate(route) {
-                        popUpTo(Routes.LOGIN) { inclusive = true }
-                    }
-                },
-            )
-        }
-        composable(Routes.REGISTER) {
-            RegisterScreen(
-                onNavigate = { route ->
-                    navController.navigate(route) {
-                        popUpTo(Routes.LOGIN) { inclusive = true }
-                    }
-                },
-                onBack = { navController.popBackStack() },
-            )
-        }
-        composable(Routes.PERMISSIONS) {
-            PermissionsScreen(
-                onNavigate = { route ->
-                    navController.navigate(route) {
-                        popUpTo(Routes.LOGIN) { inclusive = true }
-                    }
-                },
-            )
-        }
-        composable(Routes.DASHBOARD) {
-            DashboardScreen(onNavigate = { route -> navController.navigate(route) })
-        }
-        composable(Routes.DISCOVER) {
-            DiscoverScreen(onBack = { navController.popBackStack() })
-        }
-        composable(Routes.LIVE_MAP) {
-            LiveMapScreen(onNavigate = { route -> navController.navigate(route) })
-        }
-        composable(
-            route = Routes.ROUTE_SUMMARY,
-            arguments = listOf(navArgument("routeId") { type = NavType.LongType }),
-        ) {
-            RouteSummaryScreen(
-                onNavigate = { route ->
-                    navController.navigate(route) { popUpTo(Routes.DASHBOARD) }
-                },
-            )
-        }
-        composable(Routes.SAVE_PLACE) {
-            SavePlaceScreen(onNavigate = { route -> navController.navigate(route) })
-        }
-        composable(Routes.HISTORY) {
-            HistoryScreen(onBack = { navController.popBackStack() })
-        }
-        composable(Routes.STATS) {
-            StatsScreen(onBack = { navController.popBackStack() })
-        }
-        composable(Routes.PROFILE) {
-            ProfileScreen(
-                onNavigate = { route -> navController.navigate(route) },
-                onBack = { navController.popBackStack() },
-            )
-        }
-        composable(Routes.CONTACT) {
-            ContactScreen(onBack = { navController.popBackStack() })
-        }
-        composable(Routes.BP_DASHBOARD) {
-            BpDashboardScreen(onNavigate = { route -> navController.navigate(route) })
-        }
-        composable(Routes.CREATE_OFFER) {
-            CreateOfferScreen(onBack = { navController.popBackStack() })
+    // Con barra visible se reserva espacio abajo para que no tape el contenido.
+    val navHostModifier = if (selectedTab != null) {
+        Modifier.navigationBarsPadding().padding(bottom = Spacing.bottomBarClearance)
+    } else {
+        Modifier
+    }
+
+    Surface(modifier = Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize()) {
+            NavHost(
+                navController = navController,
+                startDestination = Routes.LOGIN,
+                modifier = navHostModifier,
+            ) {
+                composable(Routes.LOGIN) {
+                    LoginScreen(
+                        onNavigate = { route ->
+                            navController.navigate(route) {
+                                popUpTo(Routes.LOGIN) { inclusive = true }
+                            }
+                        },
+                    )
+                }
+                composable(Routes.REGISTER) {
+                    RegisterScreen(
+                        onNavigate = { route ->
+                            navController.navigate(route) {
+                                popUpTo(Routes.LOGIN) { inclusive = true }
+                            }
+                        },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable(Routes.PERMISSIONS) {
+                    PermissionsScreen(
+                        onNavigate = { route ->
+                            navController.navigate(route) {
+                                popUpTo(Routes.LOGIN) { inclusive = true }
+                            }
+                        },
+                    )
+                }
+                composable(Routes.DASHBOARD) {
+                    DashboardScreen(onNavigate = { route -> navController.navigate(route) })
+                }
+                composable(Routes.DISCOVER) {
+                    DiscoverScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Routes.LIVE_MAP) {
+                    LiveMapScreen(onNavigate = { route -> navController.navigate(route) })
+                }
+                composable(
+                    route = Routes.ROUTE_SUMMARY,
+                    arguments = listOf(navArgument("routeId") { type = NavType.LongType }),
+                ) {
+                    RouteSummaryScreen(
+                        onNavigate = { route ->
+                            navController.navigate(route) { popUpTo(Routes.DASHBOARD) }
+                        },
+                    )
+                }
+                composable(Routes.SAVE_PLACE) {
+                    SavePlaceScreen(onNavigate = { route -> navController.navigate(route) })
+                }
+                composable(Routes.HISTORY) {
+                    HistoryScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Routes.STATS) {
+                    StatsScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Routes.PROFILE) {
+                    ProfileScreen(
+                        onNavigate = { route -> navController.navigate(route) },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable(Routes.CONTACT) {
+                    ContactScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Routes.BP_DASHBOARD) {
+                    BpDashboardScreen(onNavigate = { route -> navController.navigate(route) })
+                }
+                composable(Routes.CREATE_OFFER) {
+                    CreateOfferScreen(onBack = { navController.popBackStack() })
+                }
+            }
+
+            if (selectedTab != null) {
+                AndaraBottomBar(
+                    selected = selectedTab,
+                    onTabSelected = { tab ->
+                        navController.navigate(tab.route()) {
+                            popUpTo(Routes.DASHBOARD) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    onRouteButtonClick = { navController.navigate(Routes.LIVE_MAP) },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding()
+                        .padding(bottom = 12.dp),
+                )
+            }
         }
     }
 }
