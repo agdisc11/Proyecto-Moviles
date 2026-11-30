@@ -43,12 +43,17 @@ import com.upchiapas.kt_demohilt.ui.components.chips.AndaraBadge
 import com.upchiapas.kt_demohilt.ui.components.chips.AndaraChip
 import com.upchiapas.kt_demohilt.ui.components.inputs.AndaraSearchField
 import com.upchiapas.kt_demohilt.ui.theme.Spacing
+import androidx.compose.material.icons.outlined.Info
+import com.upchiapas.kt_demohilt.core.navigation.Routes
+import com.upchiapas.kt_demohilt.ui.components.buttons.AndaraButtonStyle
+
 
 private val DEFAULT_CENTER = GeoPoint(16.7516, -93.1029)
 
 @Composable
 fun DiscoverScreen(
-    onBack: () -> Unit, // se conserva por compatibilidad con AppNavHost; la barra inferior ya navega
+    onBack: () -> Unit,
+    onNavigate: (String) -> Unit = {},
     viewModel: DiscoverViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -107,6 +112,10 @@ fun DiscoverScreen(
                     item = selected,
                     onClose = { viewModel.onSelect(null) },
                     onDirections = { openDirections(selected) },
+                    onDetails = {
+                        val kind = if (selected.isOffer) Routes.KIND_OFFER else Routes.KIND_PLACE
+                        onNavigate(Routes.placeDetail(kind, selected.id.substringAfter('-').toLong()))
+                    },
                 )
 
                 uiState.items.isEmpty() -> AndaraCard(Modifier.fillMaxWidth()) {
@@ -145,7 +154,12 @@ private fun ResultCard(item: DiscoverItem, onClick: () -> Unit) {
 }
 
 @Composable
-private fun DetailCard(item: DiscoverItem, onClose: () -> Unit, onDirections: () -> Unit) {
+private fun DetailCard(
+    item: DiscoverItem,
+    onClose: () -> Unit,
+    onDirections: () -> Unit,
+    onDetails: () -> Unit,
+) {
     AndaraCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
@@ -162,9 +176,15 @@ private fun DetailCard(item: DiscoverItem, onClose: () -> Unit, onDirections: ()
             AndaraIconButton(Icons.Outlined.Close, "Cerrar", onClose)
         }
         Spacer(Modifier.height(12.dp))
-        AndaraButton(
-            "Cómo llegar", onClick = onDirections,
-            modifier = Modifier.fillMaxWidth(), leadingIcon = Icons.Outlined.Directions,
-        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            AndaraButton(
+                "Ver detalle", onClick = onDetails, modifier = Modifier.weight(1f),
+                style = AndaraButtonStyle.Secondary, leadingIcon = Icons.Outlined.Info,
+            )
+            AndaraButton(
+                "Cómo llegar", onClick = onDirections, modifier = Modifier.weight(1f),
+                leadingIcon = Icons.Outlined.Directions,
+            )
+        }
     }
 }

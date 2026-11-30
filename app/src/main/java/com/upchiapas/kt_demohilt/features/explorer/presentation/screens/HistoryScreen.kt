@@ -129,8 +129,7 @@ fun HistoryScreen(
                                         dayLabel(place.createdAt),
                                     ).joinToString(" · "),
                                     imageUrl = place.photoUri,
-                                    onClick = {},
-                                )
+                                    onClick = { onNavigate(Routes.placeDetail(Routes.KIND_PLACE, place.id)) },                                )
                             }
                         }
                     }

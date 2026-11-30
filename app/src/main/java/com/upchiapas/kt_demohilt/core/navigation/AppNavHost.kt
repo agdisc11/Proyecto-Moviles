@@ -37,6 +37,8 @@ import com.upchiapas.kt_demohilt.features.businesspartner.presentation.screens.C
 import com.upchiapas.kt_demohilt.ui.components.navigation.AndaraBottomBar
 import com.upchiapas.kt_demohilt.ui.components.navigation.AndaraTab
 import com.upchiapas.kt_demohilt.ui.theme.Spacing
+import com.upchiapas.kt_demohilt.features.explorer.presentation.screens.PlaceDetailScreen
+
 
 
 private val TAB_BY_ROUTE = mapOf(
@@ -121,7 +123,10 @@ fun AppNavHost(
                     DashboardScreen(onNavigate = { route -> navController.navigate(route) })
                 }
                 composable(Routes.DISCOVER) {
-                    DiscoverScreen(onBack = { navController.popBackStack() })
+                    DiscoverScreen(
+                        onBack = { navController.popBackStack() },
+                        onNavigate = { route -> navController.navigate(route) },
+                    )
                 }
                 composable(Routes.LIVE_MAP) {
                     LiveMapScreen(onNavigate = { route -> navController.navigate(route) })
@@ -137,7 +142,10 @@ fun AppNavHost(
                     )
                 }
                 composable(Routes.SAVE_PLACE) {
-                    SavePlaceScreen(onNavigate = { route -> navController.navigate(route) })
+                    SavePlaceScreen(
+                        onNavigate = { route -> navController.navigate(route) },
+                        onBack = { navController.popBackStack() },
+                    )
                 }
                 composable(Routes.HISTORY) {
                     HistoryScreen(
@@ -162,6 +170,15 @@ fun AppNavHost(
                 }
                 composable(Routes.CREATE_OFFER) {
                     CreateOfferScreen(onBack = { navController.popBackStack() })
+                }
+                composable(
+                    route = Routes.PLACE_DETAIL,
+                    arguments = listOf(
+                        navArgument("kind") { type = NavType.StringType },
+                        navArgument("id") { type = NavType.LongType },
+                    ),
+                ) {
+                    PlaceDetailScreen(onBack = { navController.popBackStack() })
                 }
             }
 

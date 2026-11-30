@@ -42,6 +42,7 @@ import com.upchiapas.kt_demohilt.ui.components.buttons.AndaraButtonStyle
 import com.upchiapas.kt_demohilt.ui.components.cards.AndaraCard
 import com.upchiapas.kt_demohilt.ui.components.cards.OfferCard
 import com.upchiapas.kt_demohilt.ui.components.cards.StatTile
+import com.upchiapas.kt_demohilt.ui.components.cards.GoalReachedBanner
 import com.upchiapas.kt_demohilt.ui.components.progress.StepsRing
 import com.upchiapas.kt_demohilt.ui.theme.Spacing
 import java.time.LocalDate
@@ -89,7 +90,9 @@ fun DashboardScreen(
                 Text(today, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(title, style = MaterialTheme.typography.headlineLarge)
             }
-
+            if (uiState.steps >= uiState.stepGoal) {
+                GoalReachedBanner(goalSteps = uiState.stepGoal)
+            }
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 StepsRing(steps = uiState.steps, goal = uiState.stepGoal, icon = Icons.Outlined.DirectionsWalk)
             }
