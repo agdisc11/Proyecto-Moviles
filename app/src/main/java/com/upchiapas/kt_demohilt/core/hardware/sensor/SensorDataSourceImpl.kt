@@ -1,5 +1,6 @@
 package com.upchiapas.kt_demohilt.core.hardware.sensor
 
+import android.util.Log
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -15,6 +16,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.shareIn
 
 @Singleton
@@ -61,5 +63,8 @@ class SensorDataSourceImpl @Inject constructor(
         awaitClose {
             if (registered) sensorManager.unregisterListener(listener)
         }
-    }.shareIn(scope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+    }
+        // Sin esto, el error rompe el scope de shareIn y cierra la app entera.
+        .catch { e -> Log.w("SensorDataSource", "Sensor de pasos no disponible: ${e.message}") }
+        .shareIn(scope, SharingStarted.WhileSubscribed(5_000), replay = 1)
 }

@@ -1,5 +1,6 @@
 package com.upchiapas.kt_demohilt.core.hardware.location
 
+import android.util.Log
 import android.os.Looper
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationAvailability
@@ -16,6 +17,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
@@ -55,7 +57,10 @@ class LocationDataSourceImpl @Inject constructor(
         awaitClose {
             fusedLocationClient.removeLocationUpdates(callback)
         }
-    }.shareIn(scope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+    }
+        // Sin esto, el error rompe el scope de shareIn y cierra la app entera.
+        .catch { e -> Log.w("LocationDataSource", "Ubicación no disponible: ${e.message}") }
+        .shareIn(scope, SharingStarted.WhileSubscribed(5_000), replay = 1)
 
     override suspend fun getCurrentLocation(): Result<LocationPoint> =
         suspendCancellableCoroutine { continuation ->
