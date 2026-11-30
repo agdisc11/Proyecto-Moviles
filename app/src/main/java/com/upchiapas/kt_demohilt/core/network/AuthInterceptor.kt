@@ -28,7 +28,9 @@ class AuthInterceptor @Inject constructor(
         }
         val response = chain.proceed(request)
 
-        if (response.code == 401) {
+        // Solo un 401 sobre el token vigente significa sesión expirada; un 401 sin token
+        // (p. ej. una petición que salió justo antes de guardar la sesión) no cierra nada.
+        if (response.code == 401 && !token.isNullOrBlank() && token == sessionManager.currentToken) {
             scope.launch { sessionManager.clearSession() }
         }
         return response

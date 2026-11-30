@@ -57,6 +57,8 @@ private fun AndaraTab.route(): String = when (this) {
 
 @Composable
 fun AppNavHost(
+    pendingOfferId: Long? = null,
+    onOfferOpened: () -> Unit = {},
     sessionViewModel: SessionViewModel = hiltViewModel(),
 ) {
     val navController = rememberNavController()
@@ -77,6 +79,16 @@ fun AppNavHost(
         }
     }
 
+    // Push de oferta: con sesión iniciada se abre el detalle de la oferta tocada.
+    // Espera a salir de Login/Registro/Permisos para no competir con la redirección de sesión.
+    val currentRoute = backStackEntry?.destination?.route
+    LaunchedEffect(pendingOfferId, session, currentRoute) {
+        val offerId = pendingOfferId ?: return@LaunchedEffect
+        if (session == null || currentRoute in setOf(null, Routes.LOGIN, Routes.REGISTER, Routes.PERMISSIONS)) return@LaunchedEffect
+        navController.navigate(Routes.placeDetail(Routes.KIND_OFFER, offerId))
+        onOfferOpened()
+    }
+
     // Con barra visible se reserva espacio abajo para que no tape el contenido.
     val navHostModifier = if (selectedTab != null) {
         Modifier.navigationBarsPadding().padding(bottom = Spacing.bottomBarClearance)
@@ -95,7 +107,8 @@ fun AppNavHost(
                     LoginScreen(
                         onNavigate = { route ->
                             navController.navigate(route) {
-                                popUpTo(Routes.LOGIN) { inclusive = true }
+                                // Registro se apila sobre Login para que Atrás regrese aquí.
+                                if (route != Routes.REGISTER) popUpTo(Routes.LOGIN) { inclusive = true }
                             }
                         },
                     )
@@ -143,7 +156,12 @@ fun AppNavHost(
                 }
                 composable(Routes.SAVE_PLACE) {
                     SavePlaceScreen(
-                        onNavigate = { route -> navController.navigate(route) },
+                        // Se saca Guardar lugar de la pila: si no, al volver reabre Historial en bucle.
+                        onNavigate = { route ->
+                            navController.navigate(route) {
+                                popUpTo(Routes.SAVE_PLACE) { inclusive = true }
+                            }
+                        },
                         onBack = { navController.popBackStack() },
                     )
                 }

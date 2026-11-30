@@ -18,7 +18,7 @@ import com.upchiapas.kt_demohilt.features.explorer.data.datasources.local.entiti
         RoutePointEntity::class,
         OfferEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {

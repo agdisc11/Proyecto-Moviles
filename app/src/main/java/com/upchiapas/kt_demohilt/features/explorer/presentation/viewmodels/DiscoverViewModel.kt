@@ -1,5 +1,7 @@
 package com.upchiapas.kt_demohilt.features.explorer.presentation.viewmodels
 
+import com.upchiapas.kt_demohilt.features.explorer.domain.usecases.RefreshExplorerDataUseCase
+import com.upchiapas.kt_demohilt.features.auth.presentation.viewmodels.toUserMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.upchiapas.kt_demohilt.features.explorer.domain.entities.GeoPoint
@@ -38,6 +40,8 @@ data class DiscoverUiState(
     val items: List<DiscoverItem> = emptyList(),
     val selectedId: String? = null,
     val userLocation: GeoPoint? = null,
+    val isLoading: Boolean = false,
+    val error: String? = null,
 ) {
     val selected: DiscoverItem? get() = items.firstOrNull { it.id == selectedId }
 }
@@ -47,6 +51,7 @@ class DiscoverViewModel @Inject constructor(
     observeOffers: ObserveOffersUseCase,
     observeSavedPlaces: ObserveSavedPlacesUseCase,
     private val getCurrentLocation: GetCurrentLocationUseCase,
+    private val refreshExplorerData: RefreshExplorerDataUseCase,
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
@@ -71,7 +76,9 @@ class DiscoverViewModel @Inject constructor(
         }
     }
 
-    val uiState: StateFlow<DiscoverUiState> = combine(
+    private val sync = MutableStateFlow<Pair<Boolean, String?>>(true to null)
+
+    private val baseState = combine(
         allItems, query, filter, selectedId, location,
     ) { items, q, f, selected, loc ->
         val visible = items
@@ -91,10 +98,23 @@ class DiscoverViewModel @Inject constructor(
             selectedId = selected?.takeIf { id -> visible.any { it.id == id } },
             userLocation = loc,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DiscoverUiState())
+    }
+
+    val uiState: StateFlow<DiscoverUiState> = combine(baseState, sync) { state, (loading, error) ->
+        state.copy(isLoading = loading, error = error)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DiscoverUiState(isLoading = true))
 
     init {
         viewModelScope.launch { getCurrentLocation().onSuccess { location.value = it } }
+        refresh()
+    }
+
+    /** Descarga las ofertas de la API; si falla, Room sigue mostrando las guardadas. */
+    fun refresh() {
+        viewModelScope.launch {
+            sync.value = true to null
+            sync.value = refreshExplorerData().fold({ false to null }, { false to it.toUserMessage() })
+        }
     }
 
     fun onQueryChange(value: String) { query.value = value }

@@ -1,5 +1,6 @@
 package com.upchiapas.kt_demohilt.features.explorer.presentation.screens
 
+import com.upchiapas.kt_demohilt.ui.components.buttons.AndaraButtonStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -98,23 +99,44 @@ fun PermissionsScreen(
                 }
             }
 
+            val goHome = {
+                val destination = if (session?.role == UserRole.BUSINESS_PARTNER) Routes.BP_DASHBOARD else Routes.DASHBOARD
+                onNavigate(destination)
+            }
+            val blocked = permissions.deniedForever.isNotEmpty() && !allGranted
+
+            if (blocked) {
+                Spacer(Modifier.height(Spacing.md))
+                Text(
+                    "Rechazaste algún permiso de forma permanente. Para activarlo ve a Ajustes > Permisos. " +
+                        "Puedes continuar, pero esas funciones no estarán disponibles.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+
             Spacer(Modifier.height(Spacing.lg))
             AndaraButton(
-                text = if (allGranted) "Continuar" else "Permitir acceso",
+                text = when {
+                    allGranted -> "Continuar"
+                    blocked -> "Abrir Ajustes"
+                    else -> "Permitir acceso"
+                },
                 onClick = {
-                    if (allGranted) {
-                        val destination = if (session?.role == UserRole.BUSINESS_PARTNER) {
-                            Routes.BP_DASHBOARD
-                        } else {
-                            Routes.DASHBOARD
-                        }
-                        onNavigate(destination)
-                    } else {
-                        permissions.request(AppPermissions.all.toTypedArray())
+                    when {
+                        allGranted -> goHome()
+                        blocked -> permissions.openAppSettings()
+                        else -> permissions.request(AppPermissions.all.toTypedArray())
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
             )
+            if (!allGranted) {
+                AndaraButton(
+                    "Continuar sin estos permisos", onClick = goHome,
+                    style = AndaraButtonStyle.Text, modifier = Modifier.fillMaxWidth(),
+                )
+            }
             Spacer(Modifier.height(Spacing.md))
         }
     }

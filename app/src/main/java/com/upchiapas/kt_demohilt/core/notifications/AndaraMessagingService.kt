@@ -5,33 +5,48 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
-import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.upchiapas.kt_demohilt.MainActivity
 import com.upchiapas.kt_demohilt.R
+import com.upchiapas.kt_demohilt.features.auth.domain.usecases.RegisterPushTokenUseCase
+import dagger.hilt.android.AndroidEntryPoint
+import jakarta.inject.Inject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
+@AndroidEntryPoint
 class AndaraMessagingService : FirebaseMessagingService() {
 
+    @Inject lateinit var registerPushToken: RegisterPushTokenUseCase
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /** Token nuevo o rotado: se vuelve a asociar al usuario en la API (POST /devices). */
     override fun onNewToken(token: String) {
         super.onNewToken(token)
-        // TODO: registrar el token en la API (POST /devices) al iniciar sesión.
-        Log.d(TAG, "FCM token: $token")
+        scope.launch { registerPushToken(token) }
     }
 
+    /** App en primer plano: se muestra la notificación en el canal propio de Andara. */
     override fun onMessageReceived(message: RemoteMessage) {
         super.onMessageReceived(message)
-        message.notification?.let { notification ->
-            showNotification(
-                title = notification.title ?: "Andara",
-                body = notification.body.orEmpty(),
-            )
-        }
+        val title = message.notification?.title ?: message.data["title"] ?: "Andara"
+        val body = message.notification?.body ?: message.data["body"].orEmpty()
+        showNotification(title, body, message.data)
     }
 
-    private fun showNotification(title: String, body: String) {
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    private fun showNotification(title: String, body: String, data: Map<String, String>) {
         NotificationHelper.createChannel(this)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -40,12 +55,15 @@ class AndaraMessagingService : FirebaseMessagingService() {
             return
         }
 
+        // Los mismos extras que pone el sistema cuando la app está en segundo plano.
         val intent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            data.forEach { (key, value) -> putExtra(key, value) }
         }
+        val requestCode = data[NotificationHelper.EXTRA_OFFER_ID]?.toIntOrNull() ?: 0
         val pendingIntent = PendingIntent.getActivity(
             this,
-            0,
+            requestCode,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
@@ -54,6 +72,7 @@ class AndaraMessagingService : FirebaseMessagingService() {
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(title)
             .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -61,9 +80,5 @@ class AndaraMessagingService : FirebaseMessagingService() {
 
         NotificationManagerCompat.from(this)
             .notify(System.currentTimeMillis().toInt(), notification)
-    }
-
-    private companion object {
-        const val TAG = "AndaraMessaging"
     }
 }

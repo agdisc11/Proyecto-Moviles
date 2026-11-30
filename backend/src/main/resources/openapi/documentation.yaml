@@ -1,0 +1,404 @@
+openapi: 3.0.3
+info:
+  title: Andara API
+  version: 1.0.0
+  description: |
+    API REST de **Andara** (exploración urbana y promoción local).
+
+    - Autenticación con **JWT**: envía `Authorization: Bearer <token>`.
+    - Roles: `EXPLORER` y `BUSINESS_PARTNER`. Cada endpoint protegido valida el rol (401 sin token o token inválido, 403 con rol incorrecto o recurso ajeno).
+    - Todos los errores responden con `{ "error": { "code": "...", "message": "..." } }`.
+servers:
+  - url: /
+tags:
+  - name: Auth
+  - name: Usuarios
+  - name: Contacto
+  - name: Dispositivos
+  - name: Ofertas (Proceso 3)
+  - name: Recorridos (Proceso 1)
+  - name: Lugares (Proceso 2)
+paths:
+  /health:
+    get:
+      summary: Estado del servicio
+      responses:
+        '200': { description: OK }
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Crear cuenta (Explorer o Business Partner)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '201': { description: Cuenta creada, content: { application/json: { schema: { $ref: '#/components/schemas/AuthResponse' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { description: El correo ya está registrado, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Iniciar sesión
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200': { description: Sesión iniciada, content: { application/json: { schema: { $ref: '#/components/schemas/AuthResponse' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /users/me:
+    get:
+      tags: [Usuarios]
+      summary: Perfil del usuario autenticado
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Usuario, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /contact:
+    post:
+      tags: [Contacto]
+      summary: Enviar mensaje de Contáctame (token opcional)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ContactRequest' }
+      responses:
+        '201': { description: Mensaje recibido, content: { application/json: { schema: { $ref: '#/components/schemas/ContactResponse' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /devices:
+    post:
+      tags: [Dispositivos]
+      summary: Registrar el token FCM del dispositivo (al iniciar sesión)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeviceRequest' }
+      responses:
+        '201': { description: Registrado }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /devices/{token}:
+    delete:
+      tags: [Dispositivos]
+      summary: Desasociar el dispositivo (al cerrar sesión)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Eliminado }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /offers:
+    get:
+      tags: [Ofertas (Proceso 3)]
+      summary: Ofertas activas (cualquier rol)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Lista, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Offer' } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Ofertas (Proceso 3)]
+      summary: Publicar oferta (BUSINESS_PARTNER). Envía push a los Explorers.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OfferRequest' }
+      responses:
+        '201': { description: Creada, content: { application/json: { schema: { $ref: '#/components/schemas/Offer' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /offers/mine:
+    get:
+      tags: [Ofertas (Proceso 3)]
+      summary: Ofertas del negocio autenticado (BUSINESS_PARTNER)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Lista, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Offer' } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /offers/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+    get:
+      tags: [Ofertas (Proceso 3)]
+      summary: Detalle de oferta
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Oferta, content: { application/json: { schema: { $ref: '#/components/schemas/Offer' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Ofertas (Proceso 3)]
+      summary: Editar oferta propia (BUSINESS_PARTNER)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OfferRequest' }
+      responses:
+        '200': { description: Actualizada, content: { application/json: { schema: { $ref: '#/components/schemas/Offer' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Ofertas (Proceso 3)]
+      summary: Eliminar oferta propia (BUSINESS_PARTNER)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Eliminada }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /offers/{id}/views:
+    post:
+      tags: [Ofertas (Proceso 3)]
+      summary: Registrar una vista del detalle (EXPLORER)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '204': { description: Registrada }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /partner/metrics:
+    get:
+      tags: [Ofertas (Proceso 3)]
+      summary: Métricas del negocio (BUSINESS_PARTNER)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Métricas, content: { application/json: { schema: { $ref: '#/components/schemas/PartnerMetrics' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /routes:
+    get:
+      tags: [Recorridos (Proceso 1)]
+      summary: Historial de recorridos (EXPLORER)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Lista, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Route' } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Recorridos (Proceso 1)]
+      summary: Guardar un recorrido con sus puntos GPS (EXPLORER)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RouteRequest' }
+      responses:
+        '201': { description: Creado, content: { application/json: { schema: { $ref: '#/components/schemas/Route' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /routes/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+    get:
+      tags: [Recorridos (Proceso 1)]
+      summary: Detalle con puntos
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Recorrido, content: { application/json: { schema: { $ref: '#/components/schemas/Route' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Recorridos (Proceso 1)]
+      summary: Actualizar recorrido propio
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RouteRequest' }
+      responses:
+        '200': { description: Actualizado, content: { application/json: { schema: { $ref: '#/components/schemas/Route' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Recorridos (Proceso 1)]
+      summary: Eliminar recorrido propio
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Eliminado }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /places:
+    get:
+      tags: [Lugares (Proceso 2)]
+      summary: Lugares guardados (EXPLORER)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Lista, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Place' } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Lugares (Proceso 2)]
+      summary: Guardar lugar (EXPLORER)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlaceRequest' }
+      responses:
+        '201': { description: Creado, content: { application/json: { schema: { $ref: '#/components/schemas/Place' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /places/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+    put:
+      tags: [Lugares (Proceso 2)]
+      summary: Editar lugar propio
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlaceRequest' }
+      responses:
+        '200': { description: Actualizado, content: { application/json: { schema: { $ref: '#/components/schemas/Place' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Lugares (Proceso 2)]
+      summary: Eliminar lugar propio
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Eliminado }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    BadRequest: { description: Datos inválidos, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Unauthorized: { description: Sin token, token inválido o credenciales incorrectas, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Forbidden: { description: Rol no permitido o recurso de otro usuario, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    NotFound: { description: No existe, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string, example: FORBIDDEN }
+            message: { type: string, example: No tienes permiso para esta acción }
+    RegisterRequest:
+      type: object
+      required: [name, email, password, role]
+      properties:
+        name: { type: string, example: Sofía Méndez }
+        email: { type: string, example: sofia@andara.app }
+        password: { type: string, minLength: 6, example: secreto123 }
+        role: { type: string, enum: [EXPLORER, BUSINESS_PARTNER] }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, example: sofia@andara.app }
+        password: { type: string, example: secreto123 }
+    User:
+      type: object
+      properties:
+        id: { type: string, example: '1' }
+        name: { type: string }
+        email: { type: string }
+        role: { type: string, enum: [EXPLORER, BUSINESS_PARTNER] }
+    AuthResponse:
+      type: object
+      properties:
+        token: { type: string }
+        user: { $ref: '#/components/schemas/User' }
+    ContactRequest:
+      type: object
+      required: [name, email, message]
+      properties:
+        name: { type: string }
+        email: { type: string }
+        subject: { type: string }
+        message: { type: string }
+    ContactResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        message: { type: string }
+    DeviceRequest:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string, description: Token de Firebase Cloud Messaging }
+        platform: { type: string, example: android }
+    OfferRequest:
+      type: object
+      required: [businessName, title, description, latitude, longitude]
+      properties:
+        businessName: { type: string, example: Café La Selva }
+        title: { type: string, example: 2x1 en latte }
+        description: { type: string, example: Lunes a viernes de 8 a 11 am }
+        latitude: { type: number, example: 16.7516 }
+        longitude: { type: number, example: -93.1029 }
+        radiusMeters: { type: number, example: 150, minimum: 20, maximum: 5000 }
+        active: { type: boolean, example: true }
+    Offer:
+      allOf:
+        - $ref: '#/components/schemas/OfferRequest'
+        - type: object
+          properties:
+            id: { type: integer, format: int64 }
+            ownerId: { type: string }
+            views: { type: integer, format: int64 }
+            createdAt: { type: integer, format: int64, description: epoch ms }
+    PartnerMetrics:
+      type: object
+      properties:
+        totalOffers: { type: integer }
+        activeOffers: { type: integer }
+        totalViews: { type: integer, format: int64 }
+    RoutePoint:
+      type: object
+      properties:
+        latitude: { type: number }
+        longitude: { type: number }
+        speedMps: { type: number }
+        timestampMillis: { type: integer, format: int64 }
+    RouteRequest:
+      type: object
+      required: [startTime]
+      properties:
+        name: { type: string, example: Paseo de la mañana }
+        startTime: { type: integer, format: int64 }
+        endTime: { type: integer, format: int64, nullable: true }
+        totalSteps: { type: integer }
+        totalDistanceMeters: { type: number }
+        status: { type: string, enum: [ACTIVE, PAUSED, COMPLETED] }
+        points: { type: array, items: { $ref: '#/components/schemas/RoutePoint' } }
+    Route:
+      allOf:
+        - $ref: '#/components/schemas/RouteRequest'
+        - type: object
+          properties:
+            id: { type: integer, format: int64 }
+    PlaceRequest:
+      type: object
+      required: [name, latitude, longitude]
+      properties:
+        name: { type: string, example: Parque de la Marimba }
+        note: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+        photoUrl: { type: string, nullable: true }
+        createdAt: { type: integer, format: int64 }
+    Place:
+      allOf:
+        - $ref: '#/components/schemas/PlaceRequest'
+        - type: object
+          properties:
+            id: { type: integer, format: int64 }

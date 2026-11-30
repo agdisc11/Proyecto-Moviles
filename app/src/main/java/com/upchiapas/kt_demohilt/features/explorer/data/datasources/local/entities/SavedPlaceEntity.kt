@@ -12,4 +12,6 @@ data class SavedPlaceEntity(
     val longitude: Double,
     val photoUri: String?,
     val createdAt: Long,
+    /** Id en la API; null mientras no se ha sincronizado. */
+    val remoteId: Long? = null,
 )

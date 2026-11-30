@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Reporte de diseño de interfaz · Andara</title>
+<style>
+@font-face { font-family: "Jakarta"; src: url("../../app/src/main/res/font/plus_jakarta_sans.ttf"); font-weight: 200 800; }
+@page { size: A4; margin: 20mm 18mm 20mm 18mm;
+  @bottom-right { content: counter(page); font: 600 9pt "Jakarta", sans-serif; color: #3F5C56; }
+  @bottom-left { content: "Andara · Reporte de diseño de interfaz"; font: 500 8pt "Jakarta", sans-serif; color: #6C8A84; } }
+@page cover { margin: 0; background: #F4FAFB; @bottom-right { content: none; } @bottom-left { content: none; } }
+:root { --olive:#4D6B0A; --pear:#F3EEB6; --avocado:#D4DB74; --jujube:#9ABF17; --delltone:#84BF93; --mint:#AED9C5; --frost:#DDECF1; --surface:#F4FAFB; --ink:#10302A; --ink2:#3F5C56; --line:#C8E3DC; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Jakarta", "Segoe UI", sans-serif; font-weight: 500; color: var(--ink); font-size: 10.5pt; line-height: 1.5; margin: 0; }
+h1 { font-size: 22pt; font-weight: 800; color: var(--olive); margin: 0 0 4mm; letter-spacing: -0.3px; break-before: page; }
+h1 .num { color: var(--jujube); margin-right: 3mm; }
+h2 { font-size: 14pt; font-weight: 700; margin: 7mm 0 2.5mm; color: var(--ink); break-after: avoid; }
+h3 { font-size: 11.5pt; font-weight: 700; margin: 5mm 0 2mm; color: var(--olive); break-after: avoid; }
+p { margin: 0 0 2.6mm; text-align: justify; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin-bottom: 1mm; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9pt; break-inside: avoid; }
+th { background: var(--olive); color: var(--pear); text-align: left; padding: 2mm 2.4mm; font-weight: 700; }
+td { padding: 1.8mm 2.4mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:nth-child(even) td { background: #F7FBF4; }
+.c { text-align: center; }
+.note { background: var(--pear); border-left: 4px solid var(--jujube); padding: 3mm 4mm; border-radius: 2mm; margin: 3mm 0 4mm; font-size: 9.5pt; break-inside: avoid; }
+.note b { color: var(--olive); }
+.lead { font-size: 11.5pt; color: var(--ink2); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; }
+.card { background: var(--frost); border-radius: 4mm; padding: 4mm; break-inside: avoid; }
+.card h4 { margin: 0 0 1.5mm; font-size: 10pt; color: var(--olive); }
+.card p, .card li { font-size: 9pt; text-align: left; }
+.tag { display: inline-block; background: var(--avocado); color: #2B3300; border-radius: 99px; padding: 0.4mm 2.6mm; font-size: 8pt; font-weight: 700; margin: 0 1mm 1mm 0; }
+.tag.alt { background: var(--mint); color: #0B2A16; }
+/* Portada */
+.cover { page: cover; height: 297mm; margin: 0; position: relative; background: var(--surface); overflow: hidden; }
+.cover .blob1 { position: absolute; width: 150mm; height: 150mm; border-radius: 50%; background: var(--mint); opacity: .55; right: -45mm; top: -40mm; }
+.cover .blob2 { position: absolute; width: 120mm; height: 120mm; border-radius: 50%; background: var(--avocado); opacity: .35; left: -50mm; top: 70mm; }
+.cover .inner { position: relative; padding: 24mm 22mm; height: 100%; display: flex; flex-direction: column; }
+.cover .uni { font-size: 12pt; font-weight: 700; color: var(--olive); }
+.cover .career { font-size: 10pt; color: var(--ink2); }
+.cover .logo { width: 26mm; height: 26mm; border-radius: 7mm; background: var(--olive); display: flex; align-items: center; justify-content: center; margin: 32mm 0 6mm; }
+.cover .title { font-size: 30pt; font-weight: 800; line-height: 1.1; letter-spacing: -0.6px; margin: 0; }
+.cover .sub { font-size: 14pt; color: var(--ink2); margin-top: 3mm; }
+.cover .meta { margin-top: auto; background: rgba(255,255,255,.75); border-radius: 5mm; padding: 6mm 7mm; font-size: 10.5pt; }
+.cover .meta div { margin-bottom: 1.6mm; }
+.cover .meta b { color: var(--olive); display: inline-block; width: 34mm; }
+.todo { background: #FFE9A8; padding: 0 1.5mm; border-radius: 1mm; }
+/* Índice */
+.toc { list-style: none; padding: 0; margin: 4mm 0; }
+.toc li { display: flex; align-items: baseline; margin: 0 0 1.8mm; font-size: 10.5pt; }
+.toc li.l1 { font-weight: 700; margin-top: 3mm; color: var(--olive); }
+.toc li.l2 { padding-left: 7mm; color: var(--ink); }
+.toc li .dots { flex: 1; border-bottom: 1.2px dotted #9FB8B2; margin: 0 2mm; transform: translateY(-1.2mm); }
+/* Capturas */
+.shots { display: flex; gap: 6mm; justify-content: center; margin: 3mm 0 4mm; break-inside: avoid; }
+.shot { text-align: center; }
+.shot img { width: 48mm; border-radius: 5mm; border: 1px solid var(--line); box-shadow: 0 2mm 5mm rgba(16,48,42,.12); }
+.shot.sm img { width: 40mm; }
+.shot span { display: block; font-size: 8.5pt; color: var(--ink2); margin-top: 1.5mm; }
+.feature { break-inside: avoid; margin-bottom: 6mm; }
+.feature .row { display: grid; grid-template-columns: auto 1fr; gap: 6mm; align-items: start; }
+.feature .row.two { grid-template-columns: auto auto 1fr; }
+/* Wireframes */
+.wf { width: 44mm; height: 88mm; border: 1.5px solid #8A8A8A; border-radius: 5mm; background: #FAFAFA; padding: 3mm 2.6mm; display: flex; flex-direction: column; gap: 1.8mm; position: relative; font-size: 6.5pt; color: #555; }
+.wf .b { background: #D9D9D9; border-radius: 1.4mm; }
+.wf .o { border: 1.2px solid #9A9A9A; border-radius: 1.4mm; background: #fff; }
+.wf .t { height: 2.2mm; background: #BDBDBD; border-radius: 1mm; }
+.wf .lbl { position: absolute; bottom: -6mm; left: 0; right: 0; text-align: center; font-size: 8.5pt; color: var(--ink); font-weight: 600; }
+.wf .x { display: flex; align-items: center; justify-content: center; color: #888; font-size: 6.5pt; }
+.wfs { display: grid; grid-template-columns: repeat(4, 44mm); justify-content: space-between; row-gap: 12mm; margin: 4mm 0 8mm; }
+/* Diagramas */
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5mm; margin: 2mm 0 4mm; break-inside: avoid; }
+.flow .s { background: var(--frost); border: 1px solid var(--line); border-radius: 3mm; padding: 1.8mm 2.6mm; font-size: 8.5pt; max-width: 34mm; text-align: center; }
+.flow .s.start { background: var(--olive); color: var(--pear); border-color: var(--olive); font-weight: 700; }
+.flow .s.end { background: var(--jujube); color: #1C2600; border-color: var(--jujube); font-weight: 700; }
+.flow .s.dec { background: var(--pear); border-color: var(--avocado); }
+.flow .a { color: var(--olive); font-weight: 800; }
+.tree { display: flex; flex-direction: column; align-items: center; gap: 4mm; margin: 4mm 0; break-inside: avoid; }
+.tree .node { background: var(--olive); color: var(--pear); border-radius: 3mm; padding: 2mm 4mm; font-weight: 700; font-size: 9pt; }
+.tree .level { display: flex; gap: 3mm; justify-content: center; flex-wrap: wrap; width: 100%; }
+.tree .col { background: var(--frost); border: 1px solid var(--line); border-radius: 3mm; padding: 2.5mm; min-width: 30mm; font-size: 8.5pt; }
+.tree .col b { display: block; color: var(--olive); margin-bottom: 1mm; font-size: 9pt; }
+.tree .col div { padding-left: 2mm; border-left: 2px solid var(--mint); margin-bottom: .8mm; }
+/* Empatía */
+.emp { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm; break-inside: avoid; margin-bottom: 4mm; }
+.emp .q { border-radius: 3mm; padding: 3mm; font-size: 8.8pt; min-height: 30mm; }
+.emp .q b { display: block; font-size: 9.5pt; margin-bottom: 1mm; }
+.emp .q1 { background: #EEF4D6; } .emp .q2 { background: var(--frost); } .emp .q3 { background: #E4F2EA; } .emp .q4 { background: #FBF8DE; }
+.emp .pain { background: #F8E4E0; } .emp .gain { background: #E2F0D2; }
+.emp ul { padding-left: 4mm; margin: 0; }
+/* Persona */
+.persona { display: grid; grid-template-columns: 40mm 1fr; gap: 5mm; background: var(--frost); border-radius: 5mm; padding: 5mm; break-inside: avoid; margin-bottom: 5mm; }
+.persona .avatar { width: 32mm; height: 32mm; border-radius: 50%; background: var(--avocado); display: flex; align-items: center; justify-content: center; font-size: 22pt; font-weight: 800; color: var(--olive); margin-bottom: 3mm; }
+.persona .side { font-size: 8.8pt; }
+.persona .side div { margin-bottom: 1mm; }
+.persona h4 { margin: 0 0 1mm; font-size: 13pt; }
+.persona .quote { font-style: italic; color: var(--ink2); margin-bottom: 2mm; }
+.persona .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; font-size: 8.8pt; }
+.persona .cols b { color: var(--olive); }
+.persona ul { padding-left: 4mm; margin: 0.5mm 0 0; }
+/* Journey */
+.journey th { font-size: 8.5pt; }
+.journey td { font-size: 8.2pt; }
+.journey td:first-child { font-weight: 700; color: var(--olive); width: 22mm; background: #F1F7EE; }
+.emo { display:inline-block; border-radius:99px; padding:.4mm 2.2mm; font-size:7.6pt; font-weight:700; }
+.emo.pos { background:#E2F0D2; color:#2B4A00; } .emo.neu { background:#E6ECEB; color:#3F5C56; } .emo.neg { background:#F8E0DA; color:#8A1C0C; } .emo.top { background:#9ABF17; color:#1C2600; }
+/* Guía de estilo */
+.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 2mm 0 4mm; }
+.sw { border-radius: 3mm; overflow: hidden; border: 1px solid var(--line); break-inside: avoid; font-size: 8pt; }
+.sw .chip { height: 16mm; }
+.sw .info { padding: 1.6mm 2mm; background: #fff; }
+.sw .info b { display: block; font-size: 8.5pt; }
+.typo td:nth-child(2) { white-space: nowrap; }
+.comp { display: flex; flex-wrap: wrap; gap: 3mm; align-items: center; margin: 2mm 0 4mm; }
+.btn { border-radius: 99px; padding: 2.4mm 6mm; font-weight: 600; font-size: 9pt; }
+.btn.p { background: var(--jujube); color: #1C2600; } .btn.s { background: var(--olive); color: var(--pear); } .btn.o { border: 1.2px solid #6C8A84; color: var(--ink); } .btn.t { color: var(--olive); }
+.inp { background: var(--frost); border-radius: 4mm; padding: 2.6mm 4mm; width: 60mm; font-size: 9pt; color: #6C8A84; }
+.chipc { border-radius: 99px; padding: 1.2mm 3.5mm; font-size: 8.5pt; font-weight: 600; background: var(--frost); }
+.chipc.on { background: var(--olive); color: var(--pear); }
+.radii { display: flex; gap: 4mm; align-items: flex-end; margin: 2mm 0 4mm; }
+.radii div { width: 22mm; height: 16mm; background: var(--mint); display: flex; align-items: flex-end; justify-content: center; font-size: 7.5pt; padding-bottom: 1mm; }
+.spacing { display: flex; gap: 4mm; align-items: flex-end; margin: 2mm 0 4mm; font-size: 7.5pt; text-align: center; }
+.spacing .bar { background: var(--jujube); height: 6mm; margin: 0 auto 1mm; }
+.keep { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ============ PORTADA ============ -->
+<section class="cover">
+  <div class="blob1"></div><div class="blob2"></div>
+  <div class="inner">
+    <div class="uni">Universidad Politécnica de Chiapas</div>
+    <div class="career">Ingeniería en Tecnologías de la Información · Análisis y diseño · Grupo 4B</div>
+    <div class="logo"><svg width="58" height="58" viewBox="0 0 24 24"><path d="M12 3 L19 20 L12 16 L5 20 Z" fill="none" stroke="#F3EEB6" stroke-width="2.2" stroke-linejoin="round"/></svg></div>
+    <p class="title">Reporte de diseño de interfaz<br>del proyecto móvil</p>
+    <div class="sub">Andara — Walk. Discover. Connect.</div>
+    <div class="meta">
+      <div><b>Integrantes</b>Agdiel Saldaña Capetillo — 253582</div>
+      <div><b></b>Katia Luis — 253416</div>
+      <div><b>Docente</b>Rocío Crystal Hernández Camacho</div>
+      <div><b>Asignatura</b>Análisis y diseño</div>
+      <div><b>Unidad</b>3 · Reporte de diseño (RD)</div>
+      <div><b>Fecha</b>1 de diciembre de 2026 · Tuxtla Gutiérrez, Chiapas</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ÍNDICE ============ -->
+<section>
+  <h1 style="break-before: auto">Índice</h1>
+  <ul class="toc" id="toc">
+    <!--TOC-->
+  </ul>
+</section>
+
+<!-- ============ 1. INTRODUCCIÓN ============ -->
+<section>
+  <h1 id="s1"><span class="num">1</span>Introducción</h1>
+  <p class="lead">Andara es una aplicación móvil Android de <b>exploración urbana y promoción local</b>. Convierte la caminata diaria en una forma de descubrir la ciudad y conecta a quienes caminan con los negocios que encuentran en el camino.</p>
+  <p>En las ciudades medianas como Tuxtla Gutiérrez, mucha gente camina por salud, por trayecto o por gusto, pero esa actividad no se registra ni se aprovecha: las personas no saben cuánto caminan, olvidan los lugares interesantes que encontraron y pasan frente a negocios locales sin enterarse de lo que ofrecen. Del otro lado, los pequeños negocios (cafeterías, librerías, taquerías) compiten con cadenas y plataformas grandes y tienen pocas herramientas accesibles para atraer a clientes que ya están cerca de su local.</p>
+  <p>Andara atiende a esos dos actores con un mismo producto:</p>
+  <ul>
+    <li><b>Explorer</b> (persona que camina): registra recorridos con GPS y podómetro, guarda lugares con fotografía y ubicación, consulta su historial y estadísticas, y recibe avisos cuando se acerca a un lugar guardado o a una oferta.</li>
+    <li><b>Business Partner</b> (negocio local): publica ofertas geolocalizadas con un radio de aviso y consulta cuántas ofertas tiene activas y su alcance.</li>
+  </ul>
+  <p>Para entender el problema hay que considerar tres ideas: (1) caminar es una actividad cotidiana con un valor de salud que la gente quiere medir; (2) el descubrimiento de lugares es casual y se pierde si no se registra en el momento; y (3) la cercanía física es la mejor oportunidad para que un negocio local gane un cliente, siempre que el aviso llegue en el momento y lugar correctos.</p>
+
+  <h2 id="s1-1">1.1 Desafíos</h2>
+  <table>
+    <tr><th style="width:32%">Desafío</th><th>Cómo lo aborda el diseño</th></tr>
+    <tr><td><b>Dos roles con objetivos distintos</b> en una sola app.</td><td>El usuario elige su perfil (Explorer o Business) desde el inicio de sesión y cada rol navega a su propio conjunto de pantallas, en lugar de solo ocultar botones.</td></tr>
+    <tr><td><b>Uso en movimiento</b>, con una mano y a pleno sol.</td><td>Botones grandes tipo píldora, acción principal en la parte inferior, contraste alto y métricas con números de ancho fijo para leerlas de un vistazo.</td></tr>
+    <tr><td><b>Permisos sensibles</b> (ubicación, actividad física, cámara, notificaciones).</td><td>Pantalla de permisos que explica para qué sirve cada uno antes de pedirlo, con su estado (concedido o pendiente).</td></tr>
+    <tr><td><b>Hardware variable</b>: no todos los teléfonos tienen podómetro o buen GPS.</td><td>La interfaz sigue funcionando si un sensor no existe (los pasos se muestran en 0) y los estados vacíos explican qué hacer.</td></tr>
+    <tr><td><b>Evitar la saturación de avisos</b>.</td><td>Las alertas solo se disparan al entrar en el radio de una oferta o lugar, y el usuario puede desactivar avisos desde su perfil.</td></tr>
+    <tr><td><b>Coherencia visual</b> entre dos integrantes y muchas pantallas.</td><td>Sistema de diseño propio (colores, tipografía, formas y componentes reutilizables en Jetpack Compose).</td></tr>
+  </table>
+
+  <h2 id="s1-2">1.2 Primeros pasos</h2>
+  <ol>
+    <li><b>Definición del negocio y roles.</b> Se redactó la descripción del negocio y la matriz rol × funcionalidad en el documento de Ingeniería de Requerimientos.</li>
+    <li><b>Procesos de negocio.</b> Se aislaron tres procesos: gestión de recorridos, guardado de lugares y descubrimiento/promoción de ofertas.</li>
+    <li><b>Historias de usuario y MoSCoW.</b> Se escribieron 19 historias con criterios de aceptación y se priorizaron para delimitar el MVP.</li>
+    <li><b>Investigación.</b> Auditoría de aplicaciones similares y planteamiento de la investigación con usuarios, mapa de empatía y buyer personas (capítulo 2).</li>
+    <li><b>Diseño preliminar.</b> Wireframes en escala de grises, arquitectura de la información y flujos de recorrido (capítulo 3).</li>
+    <li><b>Diseño final y sistema de diseño.</b> Implementación de las pantallas en Jetpack Compose con Material 3 y la guía de estilo Andara (capítulo 4).</li>
+  </ol>
+</section>
+
+<!-- ============ 2. INVESTIGACIÓN ============ -->
+<section>
+  <h1 id="s2"><span class="num">2</span>Investigación</h1>
+  <p class="lead">La investigación busca entender qué soluciones existen, qué necesitan las personas que caminan y los negocios locales, y en qué momentos Andara puede aportar valor.</p>
+
+  <h2 id="s2-1">2.1 Auditoría competitiva</h2>
+  <p>Se revisaron aplicaciones que resuelven partes del problema. Ninguna combina el registro de caminatas con el descubrimiento de ofertas de negocios locales cercanos.</p>
+  <table>
+    <tr><th>Criterio</th><th class="c">Strava</th><th class="c">Google Fit</th><th class="c">Google Maps</th><th class="c">Foursquare Swarm</th><th class="c">Andara</th></tr>
+    <tr><td>Registro de rutas con GPS</td><td class="c">✔</td><td class="c">✔</td><td class="c">Parcial<sup>1</sup></td><td class="c">—</td><td class="c">✔</td></tr>
+    <tr><td>Conteo de pasos</td><td class="c">Parcial</td><td class="c">✔</td><td class="c">—</td><td class="c">—</td><td class="c">✔</td></tr>
+    <tr><td>Guardar lugares con foto propia</td><td class="c">Parcial</td><td class="c">—</td><td class="c">✔</td><td class="c">✔</td><td class="c">✔</td></tr>
+    <tr><td>Ofertas de negocios locales</td><td class="c">—</td><td class="c">—</td><td class="c">Parcial</td><td class="c">Parcial</td><td class="c">✔</td></tr>
+    <tr><td>Aviso al acercarse a un lugar/oferta</td><td class="c">—</td><td class="c">—</td><td class="c">—</td><td class="c">Parcial</td><td class="c">✔</td></tr>
+    <tr><td>Panel para el negocio</td><td class="c">—</td><td class="c">—</td><td class="c">✔<sup>2</sup></td><td class="c">—</td><td class="c">✔</td></tr>
+    <tr><td>Enfoque principal</td><td>Deporte y comunidad</td><td>Salud y actividad</td><td>Navegación</td><td>Check-ins sociales</td><td>Caminar + comercio local</td></tr>
+  </table>
+  <p style="font-size:8.5pt;color:#3F5C56">1 Mediante el historial de ubicaciones, no como recorrido de ejercicio. 2 Mediante el perfil de empresa, no como ofertas por proximidad.</p>
+  <div class="grid2">
+    <div class="card"><h4>Lo que se retoma</h4><ul><li>Métricas grandes y visibles durante la actividad (Strava, Google Fit).</li><li>Anillo de progreso diario hacia una meta (Google Fit).</li><li>Mapa como pantalla de descubrimiento con tarjetas inferiores (Google Maps).</li></ul></div>
+    <div class="card"><h4>Oportunidades detectadas</h4><ul><li>Unir actividad física y descubrimiento local en un solo flujo.</li><li>Dar al pequeño negocio una forma sencilla de aparecer frente a quien ya está cerca.</li><li>Interfaz en español y pensada para el contexto local.</li></ul></div>
+  </div>
+
+  <h2 id="s2-2">2.2 Investigación de usuarios</h2>
+  <p>Se planteó una investigación mixta para validar las hipótesis del producto con los dos tipos de usuario.</p>
+  <div class="note"><b>Nota de transparencia.</b> Los hallazgos de esta sección son <b>hipótesis del equipo</b> obtenidas del análisis del problema y de la auditoría competitiva. Deben confirmarse con las entrevistas y la encuesta descritas abajo antes de tomarse como resultados.</div>
+  <table>
+    <tr><th style="width:24%">Método</th><th>Participantes</th><th>Objetivo</th></tr>
+    <tr><td>Encuesta en línea (10 preguntas)</td><td>Estudiantes y personas que caminan al menos 3 veces por semana (meta: 30 respuestas).</td><td>Conocer hábitos de caminata, uso de apps de actividad y cómo descubren lugares.</td></tr>
+    <tr><td>Entrevista semiestructurada (20 min)</td><td>5 personas Explorer y 3 dueños o encargados de negocios locales.</td><td>Entender motivaciones, frustraciones y disposición a recibir ofertas por cercanía.</td></tr>
+    <tr><td>Prueba de usabilidad (tareas)</td><td>5 personas con la app instalada.</td><td>Medir si completan: iniciar y finalizar un recorrido, guardar un lugar y abrir una oferta.</td></tr>
+  </table>
+  <h3>Guía de preguntas</h3>
+  <div class="grid2">
+    <div class="card"><h4>Explorer</h4><ol><li>¿Con qué frecuencia y por qué caminas?</li><li>¿Usas alguna app para medir tu actividad? ¿Qué te gusta y qué no?</li><li>¿Cómo descubres lugares nuevos en tu ciudad?</li><li>¿Guardas de alguna forma los lugares que te gustan?</li><li>¿Te molestaría recibir un aviso de una oferta cercana mientras caminas? ¿Cuándo sí y cuándo no?</li></ol></div>
+    <div class="card"><h4>Business Partner</h4><ol><li>¿Cómo das a conocer tu negocio hoy?</li><li>¿Qué tanto tiempo puedes dedicar a publicar promociones?</li><li>¿Qué tan cerca debe estar una persona para que valga la pena avisarle?</li><li>¿Qué dato te gustaría saber de tus promociones?</li><li>¿Usarías una app si fuera gratuita y tardaras menos de 2 minutos en publicar?</li></ol></div>
+  </div>
+  <h3>Hipótesis a validar</h3>
+  <table>
+    <tr><th style="width:8%">#</th><th>Hipótesis</th><th style="width:30%">Cómo se valida</th></tr>
+    <tr><td>H1</td><td>Las personas que caminan quieren ver su avance diario (pasos, distancia) sin configurar nada.</td><td>Encuesta, pregunta de uso de apps.</td></tr>
+    <tr><td>H2</td><td>Los lugares descubiertos al caminar se olvidan si no se guardan en el momento.</td><td>Entrevista Explorer, preguntas 3 y 4.</td></tr>
+    <tr><td>H3</td><td>Un aviso de oferta es bien recibido si está a menos de 200 m y no se repite.</td><td>Entrevista Explorer, pregunta 5.</td></tr>
+    <tr><td>H4</td><td>El negocio local publicaría ofertas si el proceso toma menos de 2 minutos.</td><td>Entrevista Business, preguntas 2 y 5.</td></tr>
+  </table>
+
+  <h2 id="s2-3">2.3 Mapa de empatía</h2>
+  <h3>Explorer</h3>
+  <div class="emp">
+    <div class="q q1"><b>¿Qué piensa y siente?</b><ul><li>“Debería caminar más, pero no sé cuánto camino.”</li><li>Le gusta descubrir rincones nuevos de su ciudad.</li><li>Le preocupa gastar batería y datos.</li></ul></div>
+    <div class="q q2"><b>¿Qué ve?</b><ul><li>Negocios por los que pasa a diario sin entrar.</li><li>Amigos que comparten rutas en redes.</li><li>Apps de ejercicio enfocadas en deportistas.</li></ul></div>
+    <div class="q q3"><b>¿Qué oye?</b><ul><li>“Hay que caminar 10,000 pasos al día.”</li><li>Recomendaciones de lugares de boca en boca.</li></ul></div>
+    <div class="q q4"><b>¿Qué dice y hace?</b><ul><li>Camina a la escuela o al trabajo y los fines de semana por gusto.</li><li>Toma fotos de lugares, pero se pierden en la galería.</li></ul></div>
+    <div class="q pain"><b>Esfuerzos (dolores)</b><ul><li>Olvida dónde estaba un lugar que le gustó.</li><li>Las apps de ejercicio le parecen complicadas o competitivas.</li><li>No se entera de promociones cercanas.</li></ul></div>
+    <div class="q gain"><b>Resultados (ganancias)</b><ul><li>Ver su progreso diario de forma simple.</li><li>Tener un registro de sus lugares favoritos con foto.</li><li>Ahorrar con ofertas cerca de donde ya camina.</li></ul></div>
+  </div>
+  <h3>Business Partner</h3>
+  <div class="emp">
+    <div class="q q1"><b>¿Qué piensa y siente?</b><ul><li>“La gente pasa frente a mi local y no entra.”</li><li>Siente desventaja frente a cadenas grandes.</li></ul></div>
+    <div class="q q2"><b>¿Qué ve?</b><ul><li>Competidores con más presencia en redes.</li><li>Clientes que llegan por recomendación.</li></ul></div>
+    <div class="q q3"><b>¿Qué oye?</b><ul><li>“Tienes que estar en redes sociales.”</li><li>Que la publicidad pagada es cara y difícil de medir.</li></ul></div>
+    <div class="q q4"><b>¿Qué dice y hace?</b><ul><li>Pone letreros y promociones en la entrada.</li><li>Publica en redes cuando tiene tiempo.</li></ul></div>
+    <div class="q pain"><b>Esfuerzos (dolores)</b><ul><li>Poco tiempo para marketing.</li><li>No sabe si sus promociones funcionan.</li></ul></div>
+    <div class="q gain"><b>Resultados (ganancias)</b><ul><li>Atraer a quien ya está a unos metros.</li><li>Publicar una oferta en minutos y ver su alcance.</li></ul></div>
+  </div>
+
+  <h2 id="s2-4">2.4 Buyer Persona</h2>
+  <div class="note"><b>Personas propuestas.</b> Son perfiles representativos construidos a partir del análisis; los datos (nombre, edad, citas) son ilustrativos y se ajustarán con la investigación de usuarios.</div>
+  <div class="persona">
+    <div class="side"><div class="avatar">SM</div><div><b>Edad:</b> 21 años</div><div><b>Ocupación:</b> estudiante universitaria</div><div><b>Ciudad:</b> Tuxtla Gutiérrez</div><div><b>Dispositivo:</b> Android de gama media</div><div><span class="tag">Explorer</span></div></div>
+    <div>
+      <h4>Sofía Méndez</h4>
+      <div class="quote">“Camino mucho entre la escuela y mi casa; me gustaría saber cuánto y descubrir lugares nuevos.”</div>
+      <div class="cols">
+        <div><b>Objetivos</b><ul><li>Llegar a 10,000 pasos diarios.</li><li>Conocer cafeterías y lugares para estudiar.</li><li>Ahorrar en comida y café.</li></ul></div>
+        <div><b>Frustraciones</b><ul><li>Las apps de ejercicio le piden demasiados datos.</li><li>Olvida el nombre de lugares que le gustaron.</li><li>Las promociones le llegan cuando ya está lejos.</li></ul></div>
+        <div><b>Motivaciones</b><ul><li>Salud y bienestar.</li><li>Curiosidad por la ciudad.</li></ul></div>
+        <div><b>Cómo la ayuda Andara</b><ul><li>Anillo de pasos y estadísticas simples.</li><li>Guardar lugar con foto en dos toques.</li><li>Aviso de ofertas a menos de 200 m.</li></ul></div>
+      </div>
+    </div>
+  </div>
+  <div class="persona">
+    <div class="side"><div class="avatar" style="background:#AED9C5">RG</div><div><b>Edad:</b> 45 años</div><div><b>Ocupación:</b> dueño de cafetería</div><div><b>Ciudad:</b> Tuxtla Gutiérrez (centro)</div><div><b>Dispositivo:</b> Android</div><div><span class="tag alt">Business Partner</span></div></div>
+    <div>
+      <h4>Ramiro Gómez</h4>
+      <div class="quote">“Muchos estudiantes pasan por aquí en la mañana; si supieran del 2x1 entrarían.”</div>
+      <div class="cols">
+        <div><b>Objetivos</b><ul><li>Atraer clientes en horas de poca venta.</li><li>Dar a conocer su negocio sin pagar publicidad cara.</li></ul></div>
+        <div><b>Frustraciones</b><ul><li>Poco tiempo para redes sociales.</li><li>No sabe si sus promociones funcionan.</li></ul></div>
+        <div><b>Motivaciones</b><ul><li>Hacer crecer su negocio familiar.</li><li>Competir con cadenas grandes.</li></ul></div>
+        <div><b>Cómo lo ayuda Andara</b><ul><li>Crear una oferta en un formulario corto.</li><li>Radio de aviso alrededor de su local.</li><li>Panel con número de ofertas y vistas.</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="s2-5">2.5 Mapa de recorrido</h2>
+  <p>Experiencia actual de una persona que camina por la ciudad <b>sin Andara</b>, para identificar los puntos de dolor que el producto debe resolver.</p>
+  <table class="journey">
+    <tr><th>Etapa</th><th>Antes de salir</th><th>Durante la caminata</th><th>Encuentra un lugar</th><th>Pasa cerca de un negocio</th><th>Al terminar</th></tr>
+    <tr><td>Acciones</td><td>Decide caminar a la escuela o al centro.</td><td>Camina sin registrar distancia ni pasos.</td><td>Toma una foto que queda en la galería.</td><td>Pasa de largo; no ve la promoción.</td><td>No sabe cuánto caminó.</td></tr>
+    <tr><td>Piensa</td><td>“Hoy sí voy a caminar más.”</td><td>“¿Cuánto llevo?”</td><td>“Luego vuelvo aquí.”</td><td>“No sabía que había este lugar.”</td><td>“No sé si avancé.”</td></tr>
+    <tr><td>Emoción</td><td><span class="emo pos">Positiva</span></td><td><span class="emo neu">Neutra</span></td><td><span class="emo pos">Contenta</span></td><td><span class="emo neg">Frustrada</span></td><td><span class="emo neu">Neutra</span></td></tr>
+    <tr><td>Punto de dolor</td><td>Sin meta clara.</td><td>Sin métricas en tiempo real.</td><td>El lugar se olvida.</td><td>Oferta invisible.</td><td>Sin historial.</td></tr>
+    <tr><td>Oportunidad</td><td>Meta diaria en el inicio.</td><td>Mapa en vivo con pasos y distancia.</td><td>Guardar lugar con foto y ubicación.</td><td>Aviso por proximidad.</td><td>Resumen, historial y estadísticas.</td></tr>
+  </table>
+
+  <h2 id="s2-6">2.6 Mapa de recorrido de la Buyer Persona</h2>
+  <p>Recorrido de <b>Sofía Méndez</b> usando Andara durante una caminata entre la universidad y el centro.</p>
+  <table class="journey">
+    <tr><th>Etapa</th><th>Descubre y se registra</th><th>Inicia recorrido</th><th>Camina</th><th>Recibe aviso</th><th>Guarda lugar</th><th>Revisa progreso</th></tr>
+    <tr><td>Acciones</td><td>Elige perfil Explorer, crea cuenta y concede permisos.</td><td>Toca “Iniciar recorrido” en el inicio.</td><td>Ve su ruta, pasos y tiempo en el mapa en vivo.</td><td>Llega el aviso del 2x1 en latte a 150 m.</td><td>Toma foto, escribe el nombre y guarda.</td><td>Finaliza y ve el resumen y la semana.</td></tr>
+    <tr><td>Toca</td><td>Login, Registro, Permisos</td><td>Dashboard</td><td>Mapa en vivo</td><td>Notificación, Detalle de oferta</td><td>Guardar lugar</td><td>Resumen, Historial, Estadísticas</td></tr>
+    <tr><td>Emoción</td><td><span class="emo pos">Positiva</span></td><td><span class="emo pos">Contenta</span></td><td><span class="emo pos">Contenta</span></td><td><span class="emo top">Entusiasmada</span></td><td><span class="emo pos">Contenta</span></td><td><span class="emo top">Satisfecha</span></td></tr>
+    <tr><td>Riesgo</td><td>Abandona si pide demasiados permisos sin explicar.</td><td>No encuentra el botón.</td><td>Pantalla difícil de leer al sol.</td><td>Aviso molesto si se repite.</td><td>Cámara lenta.</td><td>Datos vacíos sin explicación.</td></tr>
+    <tr><td>Decisión de diseño</td><td>Pantalla de permisos con el motivo de cada uno.</td><td>Botón principal grande y botón central en la barra.</td><td>Métricas grandes, alto contraste.</td><td>Radio configurable por el negocio.</td><td>Captura y guardado en una sola pantalla con confirmación táctil y sonora.</td><td>Estados vacíos con instrucción.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 3. DISEÑO PRELIMINAR ============ -->
+<section>
+  <h1 id="s3"><span class="num">3</span>Diseño preliminar</h1>
+  <p class="lead">Antes de aplicar color y estilo, se definió la estructura de cada pantalla, cómo se organiza la información y los caminos que sigue cada rol.</p>
+
+  <h2 id="s3-1">3.1 Bocetos</h2>
+  <p>Wireframes de baja fidelidad en escala de grises de las pantallas de las historias <b>Must</b>. Priorizan la jerarquía: la acción principal abajo y al alcance del pulgar, las métricas al centro y la navegación en una barra inferior.</p>
+  <div class="wfs">
+    <!-- Login -->
+    <div class="wf"><div class="b" style="width:9mm;height:9mm;margin:2mm auto 0;border-radius:2.5mm"></div><div class="t" style="width:50%;margin:0 auto"></div><div class="t" style="width:70%;margin:0 auto 1mm;height:1.6mm"></div>
+      <div style="display:flex;gap:1.5mm"><div class="o" style="flex:1;height:11mm"></div><div class="o" style="flex:1;height:11mm"></div></div>
+      <div class="t" style="width:40%;height:1.6mm"></div><div class="b" style="height:6mm"></div><div class="t" style="width:35%;height:1.6mm"></div><div class="b" style="height:6mm"></div>
+      <div class="b" style="height:6mm;border-radius:3mm;background:#9E9E9E;margin-top:2mm"></div><div class="t" style="width:60%;margin:0 auto;height:1.6mm"></div><div class="lbl">Login + rol</div></div>
+    <!-- Registro -->
+    <div class="wf"><div class="t" style="width:45%;margin:1mm auto"></div><div class="t" style="width:80%;height:3mm"></div><div class="t" style="width:60%;height:1.6mm;margin-bottom:1mm"></div>
+      <div class="b" style="height:6mm"></div><div class="b" style="height:6mm"></div><div class="b" style="height:6mm"></div><div class="b" style="height:6mm"></div>
+      <div class="b" style="height:6mm;border-radius:3mm;background:#9E9E9E;margin-top:2mm"></div><div class="t" style="width:55%;margin:0 auto;height:1.6mm"></div><div class="lbl">Registro</div></div>
+    <!-- Permisos -->
+    <div class="wf"><div class="t" style="width:70%;height:3mm;margin-top:3mm"></div><div class="t" style="width:90%;height:1.6mm;margin-bottom:1mm"></div>
+      <div class="o" style="padding:1.5mm;display:flex;flex-direction:column;gap:1.5mm">
+        <div style="display:flex;gap:1.5mm;align-items:center"><div class="b" style="width:5mm;height:5mm;border-radius:50%"></div><div style="flex:1"><div class="t"></div></div><div class="b" style="width:3.5mm;height:3.5mm;border-radius:50%"></div></div>
+        <div style="display:flex;gap:1.5mm;align-items:center"><div class="b" style="width:5mm;height:5mm;border-radius:50%"></div><div style="flex:1"><div class="t"></div></div><div class="b" style="width:3.5mm;height:3.5mm;border-radius:50%"></div></div>
+        <div style="display:flex;gap:1.5mm;align-items:center"><div class="b" style="width:5mm;height:5mm;border-radius:50%"></div><div style="flex:1"><div class="t"></div></div><div class="b" style="width:3.5mm;height:3.5mm;border-radius:50%"></div></div>
+        <div style="display:flex;gap:1.5mm;align-items:center"><div class="b" style="width:5mm;height:5mm;border-radius:50%"></div><div style="flex:1"><div class="t"></div></div><div class="b" style="width:3.5mm;height:3.5mm;border-radius:50%"></div></div></div>
+      <div class="b" style="height:6mm;border-radius:3mm;background:#9E9E9E;margin-top:auto"></div><div class="lbl">Permisos</div></div>
+    <!-- Dashboard -->
+    <div class="wf"><div class="t" style="width:40%;height:1.6mm"></div><div class="t" style="width:75%;height:3mm"></div>
+      <div class="o" style="width:24mm;height:24mm;border-radius:50%;margin:1mm auto;border-width:4px" ></div>
+      <div style="display:flex;justify-content:space-between"><div class="b" style="width:9mm;height:5mm"></div><div class="b" style="width:9mm;height:5mm"></div><div class="b" style="width:9mm;height:5mm"></div></div>
+      <div class="b" style="height:6mm;border-radius:3mm;background:#9E9E9E"></div><div class="t" style="width:35%;height:1.6mm"></div>
+      <div style="display:flex;gap:1.5mm"><div class="o" style="flex:1;height:10mm"></div><div class="o" style="flex:1;height:10mm"></div></div>
+      <div class="b" style="height:6mm;border-radius:3mm;margin-top:auto;background:#AFAFAF"></div><div class="lbl">Inicio</div></div>
+    <!-- Mapa en vivo -->
+    <div class="wf" style="padding:0;overflow:visible"><div class="b x" style="flex:1;border-radius:5mm 5mm 0 0;background:repeating-linear-gradient(45deg,#E3E3E3 0 3mm,#D6D6D6 3mm 6mm)">MAPA + ruta</div>
+      <div style="padding:2mm;display:flex;flex-direction:column;gap:1.6mm"><div style="display:flex;justify-content:space-around"><div class="b" style="width:8mm;height:5mm"></div><div class="b" style="width:8mm;height:5mm"></div><div class="b" style="width:8mm;height:5mm"></div></div>
+      <div style="display:flex;gap:1.5mm"><div class="b" style="flex:1;height:6mm;border-radius:3mm;background:#9E9E9E"></div><div class="o" style="flex:1;height:6mm;border-radius:3mm"></div></div></div><div class="lbl">Mapa en vivo</div></div>
+    <!-- Guardar lugar -->
+    <div class="wf" style="padding:0;overflow:visible"><div class="b x" style="height:44mm;border-radius:5mm 5mm 0 0">VISTA DE CÁMARA</div>
+      <div style="padding:2mm;display:flex;flex-direction:column;gap:1.6mm;flex:1"><div class="t" style="width:45%"></div><div class="b" style="height:6mm"></div><div class="b" style="height:6mm"></div>
+      <div style="display:flex;gap:1.5mm;margin-top:auto"><div class="o" style="flex:1;height:6mm;border-radius:3mm"></div><div class="b" style="flex:1;height:6mm;border-radius:3mm;background:#9E9E9E"></div></div></div><div class="lbl">Guardar lugar</div></div>
+    <!-- Descubrir -->
+    <div class="wf" style="padding:0;overflow:visible"><div class="b x" style="flex:1;border-radius:5mm;background:repeating-linear-gradient(-45deg,#E3E3E3 0 3mm,#D6D6D6 3mm 6mm);position:relative">MAPA + marcadores</div>
+      <div style="position:absolute;top:3mm;left:2.5mm;right:2.5mm;display:flex;flex-direction:column;gap:1.4mm"><div class="o" style="height:6mm;border-radius:3mm"></div><div style="display:flex;gap:1mm"><div class="b" style="width:7mm;height:3mm;border-radius:2mm;background:#9E9E9E"></div><div class="o" style="width:9mm;height:3mm;border-radius:2mm"></div><div class="o" style="width:10mm;height:3mm;border-radius:2mm"></div></div></div>
+      <div style="position:absolute;bottom:3mm;left:2.5mm;right:2.5mm;display:flex;gap:1.5mm"><div class="o" style="flex:1;height:12mm"></div><div class="o" style="flex:1;height:12mm"></div></div><div class="lbl">Descubrir</div></div>
+    <!-- Mi negocio -->
+    <div class="wf"><div class="t" style="width:50%;height:3mm;margin-top:2mm"></div><div class="t" style="width:40%;height:1.6mm"></div>
+      <div style="display:flex;gap:1.5mm"><div class="b" style="flex:1;height:12mm"></div><div class="b" style="flex:1;height:12mm"></div></div>
+      <div class="b" style="height:6mm;border-radius:3mm;background:#9E9E9E"></div><div class="t" style="width:35%"></div>
+      <div class="o" style="height:9mm"></div><div class="o" style="height:9mm"></div><div class="o" style="height:9mm"></div><div class="lbl">Mi negocio (Business)</div></div>
+  </div>
+
+  <h2 id="s3-2">3.2 Arquitectura de la información</h2>
+  <p>La app se organiza en tres zonas: <b>autenticación</b> (común), el <b>espacio Explorer</b> con una barra inferior de cinco destinos y el <b>espacio Business Partner</b>. Después del inicio de sesión, cada rol entra a sus propios destinos.</p>
+  <div class="tree">
+    <div class="node">Andara</div>
+    <div class="level">
+      <div class="col"><b>Acceso (común)</b><div>Login · elección de rol</div><div>Registro</div><div>Permisos</div></div>
+    </div>
+    <div class="level">
+      <div class="col"><b>Explorer · Inicio</b><div>Anillo de pasos y meta</div><div>Calorías, distancia, % meta</div><div>Ofertas “Cerca de ti”</div></div>
+      <div class="col"><b>Explorer · Descubrir</b><div>Mapa con ofertas y lugares</div><div>Búsqueda y filtros</div><div>Detalle de lugar/oferta</div></div>
+      <div class="col"><b>Explorer · Recorrido</b><div>Mapa en vivo</div><div>Pausar / finalizar</div><div>Resumen del recorrido</div><div>Guardar lugar (cámara)</div></div>
+      <div class="col"><b>Explorer · Estadísticas</b><div>Diario / Semanal / Mensual</div><div>Gráfica de pasos</div><div>Totales</div></div>
+      <div class="col"><b>Explorer · Perfil</b><div>Guardados e historial</div><div>Metas diarias</div><div>Preferencias y tema</div><div>Contáctame</div><div>Cerrar sesión</div></div>
+    </div>
+    <div class="level">
+      <div class="col"><b>Business Partner · Mi negocio</b><div>Métricas: ofertas y vistas</div><div>Lista “Mis ofertas”</div><div>Crear oferta (nombre, título, descripción, radio)</div><div>Salir</div></div>
+    </div>
+  </div>
+  <h3>Contenido por pantalla clave</h3>
+  <table>
+    <tr><th style="width:22%">Pantalla</th><th>Información principal</th><th style="width:28%">Acción principal</th></tr>
+    <tr><td>Inicio</td><td>Pasos del día frente a la meta, calorías, distancia y ofertas cercanas.</td><td>Iniciar recorrido</td></tr>
+    <tr><td>Mapa en vivo</td><td>Ruta, estado del GPS, distancia, tiempo y pasos.</td><td>Pausar / Finalizar</td></tr>
+    <tr><td>Descubrir</td><td>Marcadores de ofertas y lugares, distancia a cada uno.</td><td>Ver detalle / Cómo llegar</td></tr>
+    <tr><td>Guardar lugar</td><td>Vista de cámara, nombre y nota.</td><td>Capturar foto / Guardar</td></tr>
+    <tr><td>Mi negocio</td><td>Total de ofertas, vistas y lista de ofertas.</td><td>Crear oferta</td></tr>
+  </table>
+
+  <h2 id="s3-3">3.3 Flujo de recorrido</h2>
+  <p>Flujos de usuario de los tres procesos de negocio y del acceso. Los recuadros amarillos representan decisiones del usuario o del sistema; el primer paso va en verde oscuro y el resultado en verde claro.</p>
+  <h3>Acceso y elección de rol</h3>
+  <div class="flow"><div class="s start">Abrir app</div><span class="a">→</span><div class="s dec">¿Sesión guardada?</div><span class="a">→ No →</span><div class="s">Login: elige Explorer o Business</div><span class="a">→</span><div class="s dec">¿Tiene cuenta?</div><span class="a">→ No →</span><div class="s">Registro</div><span class="a">→</span><div class="s">Permisos</div><span class="a">→</span><div class="s dec">¿Rol?</div><span class="a">→</span><div class="s end">Inicio Explorer / Mi negocio</div></div>
+  <h3>Proceso 1 · Gestión de recorridos</h3>
+  <div class="flow"><div class="s start">Inicio</div><span class="a">→</span><div class="s">Iniciar recorrido</div><span class="a">→</span><div class="s">Mapa en vivo (GPS + podómetro)</div><span class="a">→</span><div class="s dec">¿Pausar?</div><span class="a">→</span><div class="s">Pausado / Reanudar</div><span class="a">→</span><div class="s">Finalizar</div><span class="a">→</span><div class="s">Resumen</div><span class="a">→</span><div class="s end">Historial y Estadísticas</div></div>
+  <h3>Proceso 2 · Guardado de lugares</h3>
+  <div class="flow"><div class="s start">Mapa en vivo</div><span class="a">→</span><div class="s">Guardar lugar</div><span class="a">→</span><div class="s">Ubicación GPS automática</div><span class="a">→</span><div class="s">Capturar foto</div><span class="a">→</span><div class="s">Nombre y nota</div><span class="a">→</span><div class="s">Guardar (vibración + sonido)</div><span class="a">→</span><div class="s end">Historial · Lugares guardados</div></div>
+  <h3>Proceso 3 · Descubrimiento y promoción de ofertas</h3>
+  <div class="flow"><div class="s start">Business: Mi negocio</div><span class="a">→</span><div class="s">Crear oferta con radio</div><span class="a">→</span><div class="s">Publicar</div><span class="a">→</span><div class="s">Explorer camina</div><span class="a">→</span><div class="s dec">¿Dentro del radio?</div><span class="a">→ Sí →</span><div class="s">Aviso (vibración, sonido, notificación)</div><span class="a">→</span><div class="s">Detalle de oferta</div><span class="a">→</span><div class="s end">Cómo llegar</div></div>
+</section>
+
+<!-- ============ 4. DISEÑO FINAL ============ -->
+<section>
+  <h1 id="s4"><span class="num">4</span>Diseño final</h1>
+  <p class="lead">Pantallas implementadas en Jetpack Compose con Material 3 y el sistema de diseño Andara. Las capturas son de la app en ejecución en un emulador Pixel (Android 16).</p>
+
+  <h2 id="s4-1">4.1 Diseño final de cada una de las funcionalidades</h2>
+
+  <div class="feature"><h3>Acceso: inicio de sesión y registro</h3>
+    <div class="row two"><div class="shot"><img src="capturas/01_login.png"><span>Login con elección de rol</span></div><div class="shot"><img src="capturas/02b_registro_errores.png"><span>Registro con validación</span></div>
+    <div><span class="tag">US-14</span><span class="tag">US-15</span><p>El usuario elige su perfil con dos tarjetas grandes (Explorer o Business) y el botón principal cambia su texto según el rol (“Entrar como Explorer”). Los campos llevan ícono y etiqueta arriba, y la contraseña se puede mostrar u ocultar.</p><p>El registro valida en el ViewModel y muestra el error debajo de cada campo en rojo, con mensajes claros (“El correo es obligatorio”, “La contraseña debe tener al menos 6 caracteres”). Los círculos de fondo en verde y menta dan identidad sin distraer.</p></div></div></div>
+
+  <div class="feature"><h3>Permisos</h3>
+    <div class="row"><div class="shot"><img src="capturas/03_permisos.png"><span>Permisos necesarios</span></div>
+    <div><span class="tag">US-16</span><p>Antes de pedir cada permiso, la pantalla explica para qué se usa: ubicación para trazar recorridos, actividad física para contar pasos, cámara para fotografiar lugares y notificaciones para avisar de ofertas cercanas. Cada fila muestra su estado (pendiente o concedido) con una marca verde.</p><p>Este diseño responde al riesgo detectado en el mapa de recorrido: abandonar la app cuando pide permisos sin contexto.</p></div></div></div>
+
+  <div class="feature"><h3>Inicio (Explorer)</h3>
+    <div class="row two"><div class="shot"><img src="capturas/04_dashboard.png"><span>Inicio en tema claro</span></div><div class="shot"><img src="capturas/17_dashboard_oscuro.png"><span>Inicio en tema oscuro</span></div>
+    <div><span class="tag">US-01</span><span class="tag alt">Meta diaria</span><p>Saludo con la fecha y el nombre del usuario. El elemento central es el <b>anillo de pasos</b> frente a la meta diaria (configurable en el perfil), con tres métricas debajo: calorías, distancia y porcentaje de la meta.</p><p>El botón “Iniciar recorrido” es la acción principal; abajo, “Cerca de ti” muestra las ofertas próximas en tarjetas con desplazamiento horizontal. La barra inferior flotante tiene el botón central destacado para iniciar un recorrido desde cualquier pestaña.</p></div></div></div>
+
+  <div class="feature"><h3>Recorrido: mapa en vivo y resumen</h3>
+    <div class="row two"><div class="shot"><img src="capturas/07_mapa_vivo.png"><span>Mapa en vivo</span></div><div class="shot"><img src="capturas/08_resumen.png"><span>Resumen del recorrido</span></div>
+    <div><span class="tag">US-01</span><span class="tag">US-02</span><span class="tag">US-03</span><span class="tag">US-04</span><p>El mapa ocupa toda la pantalla y una píldora superior indica el estado (“GPS activo · En curso”). La hoja inferior muestra distancia, tiempo y pasos con números de ancho fijo para que no “bailen” al actualizarse, y dos botones: Pausar (principal) y Finalizar (secundario).</p><p>Al finalizar se muestra el resumen con el nombre del recorrido, el horario y cuatro métricas (distancia, duración, pasos y ritmo), con accesos a “Hecho” y “Ver historial”.</p></div></div></div>
+
+  <div class="feature"><h3>Guardar lugar</h3>
+    <div class="row"><div class="shot"><img src="capturas/09_guardar_lugar.png"><span>Captura con cámara</span></div>
+    <div><span class="tag">US-07</span><span class="tag">US-08</span><span class="tag">US-09</span><p>Captura y guardado ocurren en una sola pantalla: la mitad superior es la vista de la cámara (CameraX) y la hoja inferior tiene el nombre del lugar, una nota opcional y la confirmación “Foto capturada ✓”. La ubicación se toma del GPS sin que el usuario tenga que escribirla.</p><p>Al guardar, el teléfono vibra y emite un sonido breve de confirmación, y la app lleva al historial de lugares guardados.</p></div></div></div>
+
+  <div class="feature"><h3>Guardados e historial</h3>
+    <div class="row two"><div class="shot"><img src="capturas/10_historial_lugares.png"><span>Lugares guardados</span></div><div class="shot"><img src="capturas/10b_historial_recorridos.png"><span>Recorridos</span></div>
+    <div><span class="tag">US-05</span><span class="tag">US-10</span><p>Un control segmentado separa “Lugares guardados” y “Recorridos”, y los chips Hoy / Semana / Mes / Todo filtran por periodo. Cada elemento se muestra como tarjeta con su miniatura o ícono, métricas y fecha, y abre su detalle al tocarlo.</p></div></div></div>
+
+  <div class="feature"><h3>Descubrir y detalle de oferta</h3>
+    <div class="row two"><div class="shot"><img src="capturas/05_descubrir.png"><span>Mapa de descubrimiento</span></div><div class="shot"><img src="capturas/06_detalle_lugar.png"><span>Detalle de oferta</span></div>
+    <div><span class="tag">US-11</span><span class="tag">US-12</span><span class="tag">US-13</span><p>Mapa de la ciudad con marcadores de ofertas y lugares guardados. Arriba hay un buscador y filtros (Todo, Ofertas, Guardados); abajo, tarjetas con el negocio, la oferta y la distancia, ordenadas de la más cercana a la más lejana.</p><p>El detalle muestra el negocio, la distancia, la oferta vigente con su radio de aviso y la ubicación, con el botón “Cómo llegar”.</p></div></div></div>
+
+  <div class="feature"><h3>Estadísticas</h3>
+    <div class="row"><div class="shot"><img src="capturas/11_estadisticas.png"><span>Estadísticas semanales</span></div>
+    <div><span class="tag">US-06</span><p>Control segmentado para ver el periodo diario, semanal o mensual; tarjeta con los pasos de hoy frente a la meta y gráfica de barras por día. Debajo, el promedio diario, la distancia total y el tiempo acumulado.</p><p>Cuando no hay datos, la gráfica muestra un <b>estado vacío</b> con una instrucción (“Pulsa el botón de inicio para registrar el primero”) en lugar de quedarse en blanco.</p></div></div></div>
+
+  <div class="feature"><h3>Perfil y preferencias</h3>
+    <div class="row two"><div class="shot"><img src="capturas/12_perfil.png"><span>Perfil en tema claro</span></div><div class="shot"><img src="capturas/16_perfil_oscuro.png"><span>Perfil en tema oscuro</span></div>
+    <div><span class="tag">US-16</span><span class="tag alt">Ajustes</span><p>Avatar con la inicial, nombre y correo. Las secciones agrupan: “Mi actividad” (guardados e historial), “Metas diarias” con botones − / + para pasos y distancia, y “Preferencias” con interruptores para avisos, el estado de permisos, el tema (Sistema, Claro u Oscuro) y Contáctame.</p></div></div></div>
+
+  <div class="feature"><h3>Contáctame</h3>
+    <div class="row"><div class="shot"><img src="capturas/13_contacto.png"><span>Formulario de contacto</span></div>
+    <div><span class="tag">US-17</span><p>Pantalla obligatoria del proyecto. Formulario con nombre, correo y mensaje, y botón “Enviar mensaje” fijo en la parte inferior. Una tarjeta ofrece canales alternos que abren la app correspondiente: correo, llamada telefónica y WhatsApp.</p></div></div></div>
+
+  <div class="feature"><h3>Business Partner: Mi negocio y crear oferta</h3>
+    <div class="row two"><div class="shot"><img src="capturas/14_bp_dashboard.png"><span>Mi negocio</span></div><div class="shot"><img src="capturas/15_crear_oferta.png"><span>Crear oferta</span></div>
+    <div><span class="tag alt">US-18</span><span class="tag alt">US-19</span><p>El segundo rol tiene su propio destino. “Mi negocio” muestra dos métricas (ofertas y vistas), el botón “Crear oferta” y la lista de ofertas con su radio de aviso en una píldora.</p><p>Crear oferta es un formulario corto (nombre del negocio, título, descripción y radio en metros) con una explicación del radio, pensado para que el negocio publique en menos de dos minutos (hipótesis H4).</p></div></div></div>
+
+  <h2 id="s4-2">4.2 Guía de estilo</h2>
+  <h3>Principios</h3>
+  <div class="grid3">
+    <div class="card"><h4>Natural</h4><p>Colores verdes y menta que remiten a parques, caminatas y aire libre.</p></div>
+    <div class="card"><h4>Legible en movimiento</h4><p>Números grandes, contraste alto y acciones al alcance del pulgar.</p></div>
+    <div class="card"><h4>Amable</h4><p>Formas redondeadas, textos en segunda persona y estados vacíos que orientan.</p></div>
+  </div>
+
+  <h3>Voz y tono</h3>
+  <ul><li>Tuteo y frases cortas: “Elige tu perfil”, “Empieza a explorar tu ciudad”.</li><li>Los errores dicen qué hacer: “La contraseña debe tener al menos 6 caracteres”.</li><li>Los estados vacíos invitan a actuar: “Pulsa el botón de inicio para registrar el primero”.</li></ul>
+  <h3>Paleta de color</h3>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#4D6B0A"></div><div class="info"><b>Olive Deep</b>#4D6B0A · primario</div></div>
+    <div class="sw"><div class="chip" style="background:#9ABF17"></div><div class="info"><b>Green Jujube</b>#9ABF17 · botón principal</div></div>
+    <div class="sw"><div class="chip" style="background:#D4DB74"></div><div class="info"><b>Avocado Cream</b>#D4DB74 · contenedor primario</div></div>
+    <div class="sw"><div class="chip" style="background:#F3EEB6"></div><div class="info"><b>Perfect Pear</b>#F3EEB6 · texto sobre primario</div></div>
+    <div class="sw"><div class="chip" style="background:#84BF93"></div><div class="info"><b>Delltone</b>#84BF93 · terciario</div></div>
+    <div class="sw"><div class="chip" style="background:#AED9C5"></div><div class="info"><b>Peppermint</b>#AED9C5 · contenedor terciario</div></div>
+    <div class="sw"><div class="chip" style="background:#DDECF1"></div><div class="info"><b>Sparkling Frost</b>#DDECF1 · campos y tarjetas</div></div>
+    <div class="sw"><div class="chip" style="background:#F4FAFB"></div><div class="info"><b>Surface</b>#F4FAFB · fondo</div></div>
+    <div class="sw"><div class="chip" style="background:#10302A"></div><div class="info"><b>On Surface</b>#10302A · texto</div></div>
+    <div class="sw"><div class="chip" style="background:#3F5C56"></div><div class="info"><b>On Surface Variant</b>#3F5C56 · texto secundario</div></div>
+    <div class="sw"><div class="chip" style="background:#BA1A1A"></div><div class="info"><b>Error</b>#BA1A1A · validaciones</div></div>
+    <div class="sw"><div class="chip" style="background:#0E1F1C"></div><div class="info"><b>Dark Surface</b>#0E1F1C · fondo oscuro</div></div>
+  </div>
+  <p>En el <b>tema oscuro</b> los roles se invierten: el primario pasa a Avocado Cream (#D4DB74) y el fondo a #0E1F1C, manteniendo la misma identidad. El usuario elige Sistema, Claro u Oscuro desde su perfil.</p>
+
+  <div class="keep">
+  <h3>Tipografía</h3>
+  <p>Familia única: <b>Plus Jakarta Sans</b> (Medium, SemiBold y Bold). Las métricas usan números tabulares (<i>tnum</i>) para que no cambien de ancho.</p>
+  <table class="typo">
+    <tr><th>Estilo</th><th>Tamaño / interlineado</th><th>Peso</th><th>Uso</th><th>Muestra</th></tr>
+    <tr><td>displayLarge</td><td>32 / 38 sp</td><td>Bold</td><td>Cifras principales</td><td style="font-size:20pt;font-weight:700">10,000</td></tr>
+    <tr><td>headlineLarge</td><td>26 / 32 sp</td><td>Bold</td><td>Títulos de pantalla</td><td style="font-size:16pt;font-weight:700">Estadísticas</td></tr>
+    <tr><td>headlineMedium</td><td>20 / 26 sp</td><td>SemiBold</td><td>Títulos de sección</td><td style="font-size:13pt;font-weight:600">Elige tu perfil</td></tr>
+    <tr><td>titleMedium</td><td>16 / 22 sp</td><td>SemiBold</td><td>Títulos de tarjeta</td><td style="font-size:11pt;font-weight:600">Café La Selva</td></tr>
+    <tr><td>bodyMedium</td><td>14 / 20 sp</td><td>Medium</td><td>Texto general</td><td style="font-size:10pt">Camina y descubre</td></tr>
+    <tr><td>bodySmall</td><td>13 / 18 sp</td><td>Medium</td><td>Descripciones</td><td style="font-size:9pt">Válido de lunes a viernes</td></tr>
+    <tr><td>labelLarge</td><td>14 / 20 sp</td><td>SemiBold</td><td>Botones</td><td style="font-size:10pt;font-weight:600">Iniciar recorrido</td></tr>
+    <tr><td>labelSmall</td><td>12 / 16 sp</td><td>SemiBold</td><td>Chips y etiquetas</td><td style="font-size:8.5pt;font-weight:600">Oferta activa</td></tr>
+  </table>
+  </div>
+
+  <div class="keep">
+  <h3>Formas, espaciado e iconografía</h3>
+  <div class="grid2">
+    <div><p><b>Radios de esquina</b> (Material 3 Shapes)</p>
+      <div class="radii"><div style="border-radius:8px">XS 8</div><div style="border-radius:12px">S 12</div><div style="border-radius:16px">M 16<br>inputs</div><div style="border-radius:24px">XL 24<br>tarjetas</div><div style="border-radius:99px;width:26mm">Píldora<br>botones</div></div></div>
+    <div><p><b>Escala de espaciado</b> (dp)</p>
+      <div class="spacing"><div><div class="bar" style="width:4px"></div>xs 4</div><div><div class="bar" style="width:8px"></div>sm 8</div><div><div class="bar" style="width:16px"></div>md 16</div><div><div class="bar" style="width:20px"></div>margen 20</div><div><div class="bar" style="width:24px"></div>lg 24</div><div><div class="bar" style="width:32px"></div>xl 32</div></div></div>
+  </div>
+  <p><b>Iconografía:</b> Material Icons en estilo <i>Outlined</i> (línea) para navegación, campos y listas; los íconos de los estados activos se rellenan o se colocan dentro de un círculo de color para reforzar la selección.</p>
+  </div>
+
+  <div class="keep">
+  <h3>Componentes</h3>
+  <div class="comp"><span class="btn p">Botón principal</span><span class="btn s">Botón secundario</span><span class="btn o">Contorno</span><span class="btn t">Texto</span></div>
+  <div class="comp"><span class="inp">✉ Correo electrónico</span><span class="chipc on">Todo</span><span class="chipc">Ofertas</span><span class="chipc">Guardados</span><span class="tag">Oferta activa</span></div>
+  <table>
+    <tr><th style="width:28%">Componente</th><th>Descripción y uso</th></tr>
+    <tr><td>AndaraButton</td><td>Píldora; variantes primaria (Green Jujube), secundaria (Olive), contorno y texto. Un solo botón primario por pantalla.</td></tr>
+    <tr><td>AndaraTextField</td><td>Campo con etiqueta superior, ícono inicial, fondo Sparkling Frost, radio 16 dp y mensaje de error debajo.</td></tr>
+    <tr><td>AndaraCard / OfferCard / StatTile</td><td>Tarjetas con radio 24 dp para listas, ofertas y métricas.</td></tr>
+    <tr><td>AndaraChip / StatusPill</td><td>Filtros seleccionables y etiquetas de estado (Oferta, GPS activo).</td></tr>
+    <tr><td>AndaraSegmentedControl</td><td>Cambio entre vistas hermanas (Diario/Semanal/Mensual; Lugares/Recorridos).</td></tr>
+    <tr><td>AndaraBottomBar</td><td>Barra flotante de 5 destinos con botón central para iniciar recorrido.</td></tr>
+    <tr><td>StepsRing / WeeklyBarChart</td><td>Anillo de progreso de pasos y gráfica semanal.</td></tr>
+    <tr><td>StateViews</td><td>Vistas de carga, vacío y error con reintento.</td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- ============ 5. CONCLUSIÓN ============ -->
+<section>
+  <h1 id="s5"><span class="num">5</span>Conclusión</h1>
+  <p>El diseño de Andara partió de un problema concreto: la caminata diaria no se registra ni se aprovecha, y los negocios locales no logran llegar a quien ya está cerca de ellos. La auditoría competitiva mostró que las aplicaciones existentes cubren por separado la actividad física, la navegación o los check-ins, pero no unen la caminata con el descubrimiento de ofertas locales; ese es el espacio que ocupa Andara.</p>
+  <p>El mapa de empatía, las buyer personas y los mapas de recorrido permitieron convertir los dolores de los usuarios en decisiones de diseño: una meta diaria visible en el inicio, métricas grandes durante la caminata, guardar un lugar con foto en una sola pantalla, avisos solo dentro de un radio y un formulario corto para que el negocio publique ofertas. Los wireframes, la arquitectura de la información y los flujos aseguraron que cada rol tenga destinos propios y que los tres procesos de negocio se recorran de inicio a fin.</p>
+  <p>El diseño final, implementado en Jetpack Compose con Material 3, aplica una guía de estilo propia (paleta verde y menta, Plus Jakarta Sans, formas redondeadas y componentes reutilizables) con tema claro y oscuro, lo que da coherencia visual a todas las pantallas.</p>
+  <p>Como siguientes pasos, el equipo aplicará la encuesta, las entrevistas y la prueba de usabilidad planteadas en la investigación para validar las hipótesis H1 a H4 y ajustar las buyer personas, y conectará la aplicación a su API REST para que las ofertas y métricas del Business Partner provengan de datos reales.</p>
+</section>
+
+</body>
+</html>

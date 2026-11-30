@@ -8,6 +8,10 @@ import android.os.Build
 object NotificationHelper {
 
     const val CHANNEL_ID = "andara_general"
+
+    /** Datos que manda la API en el push de una oferta nueva. */
+    const val EXTRA_TYPE = "type"
+    const val EXTRA_OFFER_ID = "offerId"
     const val CHANNEL_NAME = "Notificaciones de Andara"
 
     fun createChannel(context: Context) {

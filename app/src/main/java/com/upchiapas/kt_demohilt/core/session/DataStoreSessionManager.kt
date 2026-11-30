@@ -1,5 +1,6 @@
 package com.upchiapas.kt_demohilt.core.session
 
+import kotlinx.coroutines.runBlocking
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -28,11 +29,14 @@ class DataStoreSessionManager @Inject constructor(
 
     init {
         scope.launch {
-            _token.value = context.andaraDataStore.data.first()[Keys.TOKEN]
+            val stored = context.andaraDataStore.data.first()[Keys.TOKEN]
+            _token.compareAndSet(null, stored) // no pisar un login que ocurrió mientras cargaba
         }
     }
 
-    override val currentToken: String? get() = _token.value
+    /** En frío el token aún puede estar cargándose: se lee de DataStore (hilo de OkHttp). */
+    override val currentToken: String?
+        get() = _token.value ?: runBlocking { context.andaraDataStore.data.first()[Keys.TOKEN] }
 
     override val session: Flow<UserSession?> = context.andaraDataStore.data.map { prefs ->
         val token = prefs[Keys.TOKEN] ?: return@map null
@@ -48,6 +52,8 @@ class DataStoreSessionManager @Inject constructor(
     }
 
     override suspend fun saveSession(session: UserSession) {
+        // Primero en memoria: quien reaccione a la nueva sesión ya encuentra el token.
+        _token.value = session.token
         context.andaraDataStore.edit { prefs ->
             prefs[Keys.TOKEN] = session.token
             prefs[Keys.USER_ID] = session.userId
@@ -55,12 +61,11 @@ class DataStoreSessionManager @Inject constructor(
             prefs[Keys.NAME] = session.name
             prefs[Keys.EMAIL] = session.email
         }
-        _token.value = session.token
     }
 
     override suspend fun clearSession() {
-        context.andaraDataStore.edit { it.clear() }
         _token.value = null
+        context.andaraDataStore.edit { it.clear() }
     }
 
     private object Keys {

@@ -13,7 +13,7 @@ Plataforma móvil de **exploración urbana y promoción local** para Android nat
 | **Explorer** | Recorridos GPS con pasos, guardar lugares con foto, alertas de proximidad, descubrir ofertas, historial y estadísticas. |
 | **Business Partner** | Dashboard de negocio, crear ofertas geolocalizadas y consultar métricas de publicaciones. |
 
-> En modo demo (sin backend), inicia sesión con un correo que empiece por **`business`** (ej. `business@andara.app`) para entrar como **Business Partner**; cualquier otro correo entra como **Explorer**.
+> El rol se elige al **crear la cuenta** y lo guarda la API: al iniciar sesión, cada rol entra a sus propias pantallas.
 
 ---
 
@@ -33,15 +33,20 @@ Plataforma móvil de **exploración urbana y promoción local** para Android nat
 - **Descubrir** (mapa), **Historial** y **Estadísticas**.
 
 ### Business Partner
-- **Dashboard** con métricas y listado de ofertas.
-- **Crear oferta** geolocalizada (persistida en Room).
+- **Dashboard** con métricas reales de la API (ofertas y vistas) y listado de ofertas.
+- **Crear oferta** geolocalizada con la ubicación GPS actual del local; al publicarla, la API envía un push a los Explorers.
+
+### Datos y modo sin conexión
+- Ofertas, recorridos y lugares se guardan en la **API**; **Room** funciona como caché: las pantallas muestran los datos guardados sin conexión y se sincronizan al volver la red (`NetworkMonitor`).
+- Estados de **carga, vacío y error con reintento** en Descubrir y en el dashboard del negocio.
 
 ### Contáctame
 - Formulario que envía el mensaje a la API y botones para abrir **correo / teléfono / WhatsApp** con Intents.
 
 ### Notificaciones push (FCM)
-- Servicio `FirebaseMessagingService`, canal propio, permiso `POST_NOTIFICATIONS` (Android 13+).
-- ⚠️ Incluye un `google-services.json` **placeholder**: reemplázalo por el de tu proyecto Firebase para que lleguen notificaciones reales.
+- Proyecto Firebase `andara-30cdd`; el dispositivo se registra en la API (`POST /devices`) al iniciar sesión y se desasocia (`DELETE /devices/{token}`) al cerrarla.
+- Canal propio, permiso `POST_NOTIFICATIONS` pedido en la pantalla de permisos (Android 13+), y al tocar la notificación se abre el **detalle de la oferta**.
+- El backend envía el push con **Firebase Admin SDK** cuando un negocio publica una oferta. La cuenta de servicio vive solo en el servidor.
 
 ---
 
@@ -106,8 +111,7 @@ app/src/main/java/com/upchiapas/kt_demohilt/
 
 1. Abre el proyecto en Android Studio (JDK 21, SDK 37, `minSdk 26`).
 2. Sincroniza Gradle.
-3. (Opcional) Sustituye `app/google-services.json` por el de tu proyecto Firebase.
-4. Ejecuta en un emulador/dispositivo con Play Services.
+3. Ejecuta en un emulador/dispositivo con Play Services y crea una cuenta (Explorer o Business).
 
 ```bash
 ./gradlew :app:assembleDebug     # APK: app/build/outputs/apk/debug/app-debug.apk
@@ -117,9 +121,12 @@ app/src/main/java/com/upchiapas/kt_demohilt/
 
 ### API REST
 
-- **URL**: `https://api.andara.example.com/` (configurable en `core/network/ApiConfig.kt`).
-- Endpoints previstos: `auth/login`, `auth/register`, `users/me`, `contact`, `devices`, y CRUD de recursos.
-- **Modo demo**: si la API no responde (`IOException`), el repositorio cae a una sesión local para poder probar la app. Retira el fallback (marcado con `TODO`) al desplegar el backend.
+API propia en **Ktor** (carpeta [`backend/`](backend/README.md)), desplegada en **AWS EC2** con PostgreSQL y HTTPS.
+
+- **URL**: `https://98-94-151-191.sslip.io/` (configurable en `core/network/ApiConfig.kt`).
+- **Documentación Swagger**: https://98-94-151-191.sslip.io/docs
+- JWT con autorización por rol en cada endpoint (401 sin token, 403 con rol incorrecto o recurso ajeno).
+- Endpoints: `auth/register`, `auth/login`, `users/me`, `contact`, `devices`, CRUD de `offers` (Proceso 3), `routes` (Proceso 1) y `places` (Proceso 2), `offers/{id}/views` y `partner/metrics`.
 
 ---
 

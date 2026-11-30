@@ -17,3 +17,12 @@ local.properties
 /app/build/
 *.apk
 !releases/*.apk
+
+# Backend
+backend/build/
+backend/.gradle/
+backend/.kotlin/
+backend/deploy/.env
+backend/deploy/secrets/
+backend/deploy/*.jar
+*.pem

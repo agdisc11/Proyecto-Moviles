@@ -1,5 +1,7 @@
 package com.upchiapas.kt_demohilt.features.businesspartner.presentation.viewmodels
 
+import com.upchiapas.kt_demohilt.features.explorer.domain.usecases.GetCurrentLocationUseCase
+import com.upchiapas.kt_demohilt.features.auth.presentation.viewmodels.toUserMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.upchiapas.kt_demohilt.features.businesspartner.domain.usecases.CreateOfferUseCase
@@ -26,6 +28,7 @@ data class CreateOfferUiState(
 @HiltViewModel
 class CreateOfferViewModel @Inject constructor(
     private val createOfferUseCase: CreateOfferUseCase,
+    private val getCurrentLocation: GetCurrentLocationUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CreateOfferUiState())
@@ -54,19 +57,20 @@ class CreateOfferViewModel @Inject constructor(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
+            // GPS: la oferta se publica en la ubicación actual del local (radio de aviso alrededor).
+            val here = getCurrentLocation().getOrNull()
             val offer = Offer(
                 businessName = state.businessName.trim(),
                 title = state.title.trim(),
                 description = state.description.trim(),
-                // TODO: usar la ubicación actual del dispositivo al crear la oferta.
-                latitude = DEFAULT_LATITUDE,
-                longitude = DEFAULT_LONGITUDE,
+                latitude = here?.latitude ?: DEFAULT_LATITUDE,
+                longitude = here?.longitude ?: DEFAULT_LONGITUDE,
                 radiusMeters = state.radius.toDoubleOrNull() ?: 150.0,
             )
             createOfferUseCase(offer)
                 .onSuccess { _uiState.update { it.copy(isLoading = false, isCreated = true) } }
                 .onFailure { e ->
-                    _uiState.update { it.copy(isLoading = false, error = e.message ?: "Error") }
+                    _uiState.update { it.copy(isLoading = false, error = e.toUserMessage()) }
                 }
         }
     }

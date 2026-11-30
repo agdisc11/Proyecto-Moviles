@@ -1,5 +1,7 @@
 package com.upchiapas.kt_demohilt.features.explorer.presentation.screens
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -117,6 +119,23 @@ fun DiscoverScreen(
                         onNavigate(Routes.placeDetail(kind, selected.id.substringAfter('-').toLong()))
                     },
                 )
+
+                uiState.items.isEmpty() && uiState.isLoading -> AndaraCard(Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                        Text("  Cargando ofertas cercanas…", style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+
+                uiState.items.isEmpty() && uiState.error != null -> AndaraCard(Modifier.fillMaxWidth()) {
+                    Text("No pudimos cargar las ofertas", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        uiState.error!!,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    AndaraButton("Reintentar", onClick = viewModel::refresh, style = AndaraButtonStyle.Text)
+                }
 
                 uiState.items.isEmpty() -> AndaraCard(Modifier.fillMaxWidth()) {
                     Text("No encontramos resultados", style = MaterialTheme.typography.titleMedium)

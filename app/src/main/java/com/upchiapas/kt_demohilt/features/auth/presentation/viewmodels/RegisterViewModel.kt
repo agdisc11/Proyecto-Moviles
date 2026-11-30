@@ -2,6 +2,7 @@ package com.upchiapas.kt_demohilt.features.auth.presentation.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.upchiapas.kt_demohilt.core.session.UserRole
 import com.upchiapas.kt_demohilt.features.auth.domain.usecases.RegisterUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
@@ -15,6 +16,7 @@ data class RegisterUiState(
     val email: String = "",
     val password: String = "",
     val confirmPassword: String = "",
+    val role: UserRole = UserRole.EXPLORER,
     val isLoading: Boolean = false,
     val nameError: String? = null,
     val emailError: String? = null,
@@ -31,6 +33,8 @@ class RegisterViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState = _uiState.asStateFlow()
+
+    fun onRoleChange(role: UserRole) = _uiState.update { it.copy(role = role, serverError = null) }
 
     fun onNameChange(value: String) =
         _uiState.update { it.copy(name = value, nameError = null, serverError = null) }
@@ -73,7 +77,7 @@ class RegisterViewModel @Inject constructor(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, serverError = null) }
-            registerUseCase(state.name.trim(), state.email.trim(), state.password)
+            registerUseCase(state.name.trim(), state.email.trim(), state.password, state.role)
                 .onSuccess { _uiState.update { it.copy(isLoading = false, isRegistered = true) } }
                 .onFailure { e ->
                     _uiState.update { it.copy(isLoading = false, serverError = e.toUserMessage()) }

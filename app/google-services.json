@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "123456789000",
-    "project_id": "andara-placeholder",
-    "storage_bucket": "andara-placeholder.appspot.com"
+    "project_number": "192925140569",
+    "project_id": "andara-30cdd",
+    "storage_bucket": "andara-30cdd.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:123456789000:android:placeholder00000000",
+        "mobilesdk_app_id": "1:192925140569:android:188447a9f730eb95181348",
         "android_client_info": {
           "package_name": "com.upchiapas.kt_demohilt"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyPLACEHOLDER000000000000000000000000"
+          "current_key": "AIzaSyDH5gzfI0Z2M_fdL0S-SKqebScgeWYZK9E"
         }
       ],
       "services": {

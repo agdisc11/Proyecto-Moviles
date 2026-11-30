@@ -11,4 +11,7 @@ interface PartnerRepository {
     fun observeOffers(): Flow<List<Offer>>
 
     fun observeMetrics(): Flow<PartnerMetrics>
+
+    /** Descarga ofertas propias y métricas de la API (Room queda como caché). */
+    suspend fun refresh(): Result<Unit>
 }

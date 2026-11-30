@@ -31,4 +31,10 @@ interface ExplorerRepository {
     fun observeRouteHistory(): Flow<List<Route>>
     fun observeOffers(): Flow<List<Offer>>
     fun observeProximityAlerts(): Flow<ProximityAlert>
+
+    /** Descarga ofertas y sincroniza recorridos/lugares con la API (Room queda como caché). */
+    suspend fun refresh(): Result<Unit>
+
+    /** Registra en la API que el Explorer vio el detalle de una oferta. */
+    suspend fun registerOfferView(offerId: Long): Result<Unit>
 }

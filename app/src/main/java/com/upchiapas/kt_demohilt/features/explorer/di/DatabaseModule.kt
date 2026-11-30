@@ -21,7 +21,10 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
-        Room.databaseBuilder(context, AppDatabase::class.java, "andara.db").build()
+        Room.databaseBuilder(context, AppDatabase::class.java, "andara.db")
+            // MVP: al cambiar el esquema se recrea la base local (los datos viven en la API).
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
 
     @Provides
     fun provideRouteDao(db: AppDatabase): RouteDao = db.routeDao()

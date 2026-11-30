@@ -11,4 +11,6 @@ data class RouteEntity(
     val totalSteps: Int,
     val totalDistanceMeters: Float,
     val status: String,
+    /** Id en la API; null mientras no se ha sincronizado. */
+    val remoteId: Long? = null,
 )

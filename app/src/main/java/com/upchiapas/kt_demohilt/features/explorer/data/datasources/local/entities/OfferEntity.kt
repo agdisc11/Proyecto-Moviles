@@ -12,4 +12,7 @@ data class OfferEntity(
     val latitude: Double,
     val longitude: Double,
     val radiusMeters: Double,
+    /** Id del Business Partner dueño (viene de la API). */
+    val ownerId: String = "",
+    val views: Long = 0,
 )

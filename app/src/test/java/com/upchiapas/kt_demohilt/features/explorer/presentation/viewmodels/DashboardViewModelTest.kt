@@ -89,10 +89,11 @@ class DashboardViewModelTest {
         override suspend fun login(email: String, password: String): Result<UserSession> =
             Result.failure(Exception("no implementado"))
 
-        override suspend fun register(name: String, email: String, password: String): Result<UserSession> =
+        override suspend fun register(name: String, email: String, password: String, role: UserRole): Result<UserSession> =
             Result.failure(Exception("no implementado"))
 
         override fun observeSession(): Flow<UserSession?> = flowOf(session)
+        override suspend fun registerPushToken(token: String): Result<Unit> = Result.success(Unit)
         override suspend fun logout() = Unit
     }
 }

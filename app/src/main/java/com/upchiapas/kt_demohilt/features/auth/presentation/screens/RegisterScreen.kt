@@ -1,5 +1,10 @@
 package com.upchiapas.kt_demohilt.features.auth.presentation.screens
 
+import com.upchiapas.kt_demohilt.ui.components.cards.RoleCard
+import com.upchiapas.kt_demohilt.core.session.UserRole
+import androidx.compose.material.icons.outlined.Storefront
+import androidx.compose.material.icons.outlined.DirectionsWalk
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -67,7 +72,23 @@ fun RegisterScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.align(Alignment.Start),
                 )
-                Spacer(Modifier.height(Spacing.lg))
+                Spacer(Modifier.height(Spacing.md))
+                // El rol se guarda en la API: define a qué pantallas entra la cuenta.
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    RoleCard(
+                        "Explorer", "Camina y descubre", Icons.Outlined.DirectionsWalk,
+                        selected = uiState.role == UserRole.EXPLORER,
+                        onClick = { viewModel.onRoleChange(UserRole.EXPLORER) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    RoleCard(
+                        "Business", "Promociona tu local", Icons.Outlined.Storefront,
+                        selected = uiState.role == UserRole.BUSINESS_PARTNER,
+                        onClick = { viewModel.onRoleChange(UserRole.BUSINESS_PARTNER) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Spacer(Modifier.height(Spacing.md))
                 AndaraTextField(
                     uiState.name, viewModel::onNameChange, "Nombre", Modifier.fillMaxWidth(),
                     leadingIcon = Icons.Outlined.Person, errorMessage = uiState.nameError,

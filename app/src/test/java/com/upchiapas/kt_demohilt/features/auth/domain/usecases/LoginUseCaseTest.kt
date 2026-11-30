@@ -41,10 +41,11 @@ class LoginUseCaseTest {
         private val loginResult: Result<UserSession>,
     ) : AuthRepository {
         override suspend fun login(email: String, password: String): Result<UserSession> = loginResult
-        override suspend fun register(name: String, email: String, password: String): Result<UserSession> =
+        override suspend fun register(name: String, email: String, password: String, role: UserRole): Result<UserSession> =
             Result.failure(Exception("no implementado"))
 
         override fun observeSession(): Flow<UserSession?> = flowOf(null)
+        override suspend fun registerPushToken(token: String): Result<Unit> = Result.success(Unit)
         override suspend fun logout() = Unit
     }
 }

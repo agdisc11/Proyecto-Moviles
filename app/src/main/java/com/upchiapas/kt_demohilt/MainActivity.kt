@@ -1,5 +1,8 @@
 package com.upchiapas.kt_demohilt
 
+import com.upchiapas.kt_demohilt.core.notifications.NotificationHelper
+import kotlinx.coroutines.flow.MutableStateFlow
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -26,8 +29,12 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var settingsManager: SettingsManager
 
+    /** Oferta a abrir cuando el usuario toca una notificación push. */
+    private val pendingOfferId = MutableStateFlow<Long?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        readOfferFrom(intent)
         setContent {
             val settings by settingsManager.settings.collectAsStateWithLifecycle(initialValue = UserSettings())
             val systemDark = isSystemInDarkTheme()
@@ -46,8 +53,22 @@ class MainActivity : ComponentActivity() {
             }
 
             Kt_demohiltTheme(darkTheme = darkTheme) {
-                AppNavHost()
+                val offerId by pendingOfferId.collectAsStateWithLifecycle()
+                AppNavHost(
+                    pendingOfferId = offerId,
+                    onOfferOpened = { pendingOfferId.value = null },
+                )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        readOfferFrom(intent)
+    }
+
+    private fun readOfferFrom(intent: Intent?) {
+        if (intent?.getStringExtra(NotificationHelper.EXTRA_TYPE) != "offer") return
+        pendingOfferId.value = intent.getStringExtra(NotificationHelper.EXTRA_OFFER_ID)?.toLongOrNull()
     }
 }

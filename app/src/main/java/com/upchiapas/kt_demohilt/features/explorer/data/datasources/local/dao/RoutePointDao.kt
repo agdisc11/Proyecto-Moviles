@@ -12,6 +12,12 @@ interface RoutePointDao {
     @Query("SELECT * FROM route_points WHERE routeId = :routeId ORDER BY timestampMillis ASC")
     fun observeByRoute(routeId: Long): Flow<List<RoutePointEntity>>
 
+    @Query("SELECT * FROM route_points WHERE routeId = :routeId ORDER BY timestampMillis ASC")
+    suspend fun getByRoute(routeId: Long): List<RoutePointEntity>
+
     @Insert
     suspend fun insert(point: RoutePointEntity)
+
+    @Insert
+    suspend fun insertAll(points: List<RoutePointEntity>)
 }

@@ -39,4 +39,7 @@ class FakeExplorerRepository : ExplorerRepository {
     override fun observeRouteHistory(): Flow<List<Route>> = flowOf(routeHistory)
     override fun observeOffers(): Flow<List<Offer>> = flowOf(offers)
     override fun observeProximityAlerts(): Flow<ProximityAlert> = flowOf()
+    var refreshResult: Result<Unit> = Result.success(Unit)
+    override suspend fun refresh(): Result<Unit> = refreshResult
+    override suspend fun registerOfferView(offerId: Long): Result<Unit> = Result.success(Unit)
 }

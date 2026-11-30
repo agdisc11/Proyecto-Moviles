@@ -9,6 +9,8 @@ import com.upchiapas.kt_demohilt.features.explorer.domain.entities.distanceMeter
 import com.upchiapas.kt_demohilt.features.explorer.domain.usecases.GetCurrentLocationUseCase
 import com.upchiapas.kt_demohilt.features.explorer.domain.usecases.ObserveOffersUseCase
 import com.upchiapas.kt_demohilt.features.explorer.domain.usecases.ObserveSavedPlacesUseCase
+import com.upchiapas.kt_demohilt.features.explorer.domain.usecases.RefreshExplorerDataUseCase
+import com.upchiapas.kt_demohilt.features.explorer.domain.usecases.RegisterOfferViewUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,6 +44,8 @@ class PlaceDetailViewModel @Inject constructor(
     observeOffers: ObserveOffersUseCase,
     observeSavedPlaces: ObserveSavedPlacesUseCase,
     private val getCurrentLocation: GetCurrentLocationUseCase,
+    private val refreshExplorerData: RefreshExplorerDataUseCase,
+    private val registerOfferView: RegisterOfferViewUseCase,
 ) : ViewModel() {
 
     private val kind: String = savedStateHandle.get<String>("kind").orEmpty()
@@ -76,5 +80,12 @@ class PlaceDetailViewModel @Inject constructor(
 
     init {
         viewModelScope.launch { getCurrentLocation().onSuccess { location.value = it } }
+        if (kind == Routes.KIND_OFFER) {
+            viewModelScope.launch {
+                // Si llegó por push puede no estar aún en la caché local.
+                if (uiState.value.detail == null) refreshExplorerData()
+                registerOfferView(id) // métrica "vistas" del Business Partner (403 si no es Explorer)
+            }
+        }
     }
 }

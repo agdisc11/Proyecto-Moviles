@@ -4,11 +4,16 @@ import com.upchiapas.kt_demohilt.core.hardware.actuator.HapticActuator
 import com.upchiapas.kt_demohilt.core.hardware.actuator.SoundActuator
 import com.upchiapas.kt_demohilt.core.hardware.location.LocationDataSource
 import com.upchiapas.kt_demohilt.core.hardware.sensor.SensorDataSource
+import com.upchiapas.kt_demohilt.core.network.NetworkMonitor
+import com.upchiapas.kt_demohilt.core.session.SessionManager
+import com.upchiapas.kt_demohilt.core.session.UserRole
+import com.upchiapas.kt_demohilt.features.explorer.data.datasources.remote.api.ExplorerApi
+import com.upchiapas.kt_demohilt.features.explorer.data.datasources.remote.mapper.toEntity as remoteToEntity
+import com.upchiapas.kt_demohilt.features.explorer.data.datasources.remote.mapper.toRequest
 import com.upchiapas.kt_demohilt.features.explorer.data.datasources.local.dao.OfferDao
 import com.upchiapas.kt_demohilt.features.explorer.data.datasources.local.dao.RouteDao
 import com.upchiapas.kt_demohilt.features.explorer.data.datasources.local.dao.RoutePointDao
 import com.upchiapas.kt_demohilt.features.explorer.data.datasources.local.dao.SavedPlaceDao
-import com.upchiapas.kt_demohilt.features.explorer.data.datasources.local.entities.OfferEntity
 import com.upchiapas.kt_demohilt.features.explorer.data.datasources.local.entities.RouteEntity
 import com.upchiapas.kt_demohilt.features.explorer.data.datasources.local.entities.RoutePointEntity
 import com.upchiapas.kt_demohilt.features.explorer.data.datasources.local.mapper.toDomain
@@ -32,6 +37,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map as flowMap
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
@@ -49,6 +59,9 @@ class ExplorerRepositoryImpl @Inject constructor(
     private val routePointDao: RoutePointDao,
     private val savedPlaceDao: SavedPlaceDao,
     private val offerDao: OfferDao,
+    private val explorerApi: ExplorerApi,
+    private val sessionManager: SessionManager,
+    private val networkMonitor: NetworkMonitor,
 ) : ExplorerRepository {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -60,6 +73,7 @@ class ExplorerRepositoryImpl @Inject constructor(
     private var stepBaseline: Int? = null
     private var routeStartSteps: Int = 0
     private var lastPoint: GeoPoint? = null
+    private val syncMutex = Mutex()
 
     init {
         scope.launch {
@@ -67,7 +81,7 @@ class ExplorerRepositoryImpl @Inject constructor(
         }
         recordRoutePoints()
         recordSteps()
-        scope.launch { seedOffers() }
+        observeSessionAndNetwork()
     }
 
     // ---- Ubicación / pasos ----
@@ -153,6 +167,7 @@ class ExplorerRepositoryImpl @Inject constructor(
         lastPoint = null
         hapticActuator.confirm()
         soundActuator.confirm()
+        scope.launch { runCatching { syncRoutes() } } // si no hay red, se sube al volver la conexión
         Result.success(updated)
     } catch (e: Exception) {
         Result.failure(e)
@@ -173,6 +188,7 @@ class ExplorerRepositoryImpl @Inject constructor(
             hapticActuator.confirm()
             soundActuator.confirm()
         }
+        scope.launch { runCatching { syncPlaces() } }
         Result.success(saved)
     } catch (e: Exception) {
         Result.failure(e)
@@ -282,38 +298,77 @@ class ExplorerRepositoryImpl @Inject constructor(
             .launchIn(scope)
     }
 
-    private suspend fun seedOffers() {
-        val existing = offerDao.observeAll().first()
-        if (existing.isNotEmpty()) return
-        // TODO: reemplazar por datos reales del backend de Business Partner.
-        offerDao.insertAll(
-            listOf(
-                OfferEntity(
-                    businessName = "Café La Selva",
-                    title = "2x1 en latte",
-                    description = "Válido de lunes a viernes de 8 a 11 am.",
-                    latitude = 16.7516,
-                    longitude = -93.1029,
-                    radiusMeters = 150.0,
-                ),
-                OfferEntity(
-                    businessName = "Librería Andamios",
-                    title = "15% en poesía",
-                    description = "Descuento en la sección de poesía.",
-                    latitude = 16.7531,
-                    longitude = -93.1082,
-                    radiusMeters = 120.0,
-                ),
-                OfferEntity(
-                    businessName = "Taquería El Portal",
-                    title = "3x2 en tacos al pastor",
-                    description = "Martes y jueves.",
-                    latitude = 16.7490,
-                    longitude = -93.1015,
-                    radiusMeters = 180.0,
-                ),
-            ),
-        )
+    // ---- Sincronización con la API ----
+
+    override suspend fun refresh(): Result<Unit> = runCatching {
+        syncMutex.withLock {
+            offerDao.replaceAll(explorerApi.getOffers().map { it.remoteToEntity() })
+            if (sessionManager.session.first()?.role == UserRole.EXPLORER) {
+                syncRoutes()
+                syncPlaces()
+                pullRoutes()
+                pullPlaces()
+            }
+        }
+    }
+
+    override suspend fun registerOfferView(offerId: Long): Result<Unit> = runCatching {
+        explorerApi.registerView(offerId)
+    }
+
+    /** Sube los recorridos terminados que solo existen en el teléfono. */
+    private suspend fun syncRoutes() {
+        routeDao.getUnsynced().forEach { route ->
+            val created = explorerApi.createRoute(route.toRequest(routePointDao.getByRoute(route.id)))
+            routeDao.setRemoteId(route.id, created.id)
+        }
+    }
+
+    private suspend fun syncPlaces() {
+        savedPlaceDao.getUnsynced().forEach { place ->
+            val created = explorerApi.createPlace(place.toRequest())
+            savedPlaceDao.setRemoteId(place.id, created.id)
+        }
+    }
+
+    /** Descarga lo que está en la API y no en el teléfono (p. ej. al reinstalar). */
+    private suspend fun pullRoutes() {
+        val known = routeDao.getRemoteIds().toSet()
+        explorerApi.getRoutes().filter { it.id !in known && it.status == RouteStatus.COMPLETED.name }.forEach { dto ->
+            val full = explorerApi.getRoute(dto.id)
+            val localId = routeDao.insert(full.remoteToEntity())
+            routePointDao.insertAll(full.points.orEmpty().map { it.remoteToEntity(localId) })
+        }
+    }
+
+    private suspend fun pullPlaces() {
+        val known = savedPlaceDao.getRemoteIds().toSet()
+        explorerApi.getPlaces().filter { it.id !in known }.forEach { savedPlaceDao.insert(it.remoteToEntity()) }
+    }
+
+    /**
+     * Al iniciar sesión o recuperar la red se sincroniza con la API; al cerrar sesión
+     * se borran los datos locales para que otro usuario no los vea.
+     */
+    private fun observeSessionAndNetwork() {
+        sessionManager.session
+            .flowMap { it?.userId }
+            .distinctUntilChanged()
+            .onEach { userId ->
+                if (userId == null) {
+                    _activeRoute.value = null
+                    routeDao.deleteAll()
+                    savedPlaceDao.deleteAll()
+                    offerDao.deleteAll()
+                }
+            }
+            .launchIn(scope)
+
+        combine(networkMonitor.isOnline, sessionManager.session.flowMap { it != null }) { online, logged -> online && logged }
+            .distinctUntilChanged()
+            .filter { it }
+            .onEach { refresh() }
+            .launchIn(scope)
     }
 
     private companion object {

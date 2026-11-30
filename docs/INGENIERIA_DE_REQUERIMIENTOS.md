@@ -34,8 +34,9 @@ Caminar no solo mueve el cuerpo: **descubre la ciudad y conecta a las personas c
 | Descubrir ofertas y establecimientos en el mapa | ✅ | — |
 | Consultar historial y estadísticas personales | ✅ | — |
 | Gestionar permisos y perfil | ✅ | ✅ |
-| Crear / editar ofertas geolocalizadas | — | ✅ *(futuro)* |
-| Consultar métricas de publicaciones | — | ✅ *(futuro)* |
+| Crear / editar ofertas geolocalizadas | — | ✅ |
+| Consultar métricas de publicaciones (ofertas y vistas) | — | ✅ |
+| Recibir push de ofertas nuevas | ✅ | — |
 
 ---
 
@@ -65,14 +66,15 @@ Caminar no solo mueve el cuerpo: **descubre la ciudad y conecta a las personas c
 5. El lugar aparece en **Historial** y como marcador en el **mapa de Descubrir**.
 
 ### Proceso 3 — Descubrimiento y promoción de ofertas
-**Actor:** Explorer (y Business Partner como emisor, futuro).
+**Actores:** Business Partner (publica) y Explorer (descubre).
 **Objetivo:** descubrir ofertas cercanas y alertar de su proximidad.
 
 **Flujo:**
-1. El Explorer abre **Descubrir** y ve ofertas y lugares como marcadores en el mapa.
-2. Durante la caminata, el sistema compara la posición GPS con los lugares guardados y las ofertas.
-3. Al **entrar en el radio** de un lugar/ofrecida, el sistema dispara una **alerta de proximidad** (vibración + sonido).
-4. El Explorer consulta el detalle de la oferta (negocio, descripción, descuento).
+1. El Business Partner crea una oferta con su ubicación GPS y un radio de aviso; la API la guarda y envía un **push** a los Explorers.
+2. El Explorer abre **Descubrir** (o toca el push) y ve ofertas y lugares como marcadores en el mapa.
+3. Durante la caminata, el sistema compara la posición GPS con los lugares guardados y las ofertas.
+4. Al **entrar en el radio** de un lugar/ofrecida, el sistema dispara una **alerta de proximidad** (vibración + sonido).
+5. El Explorer consulta el detalle de la oferta; la API registra la **vista** y el negocio la ve en sus métricas.
 
 ---
 
@@ -146,7 +148,7 @@ Como usuario quiero iniciar sesión con correo y contraseña para acceder a mi c
 
 **US-15 · Registro** *(Must)*
 Como usuario quiero crear una cuenta nueva para usar la app.
-- **CA:** formulario de registro contra la API. *(Pendiente de backend en el MVP actual.)*
+- **CA:** formulario con rol (Explorer / Business) contra `POST /auth/register`; errores del servidor visibles (correo duplicado → 409).
 
 **US-16 · Gestión de permisos** *(Must)*
 Como usuario quiero gestionar los permisos de ubicación, cámara y actividad física para controlar mi privacidad.
@@ -154,15 +156,21 @@ Como usuario quiero gestionar los permisos de ubicación, cámara y actividad f�
 
 **US-17 · Contacto** *(Should)*
 Como usuario quiero enviar una consulta de contacto para resolver dudas.
-- **CA:** el formulario "Contáctame" abre correo/teléfono/WhatsApp con Intents. *(Pendiente.)*
+- **CA:** el formulario se envía a `POST /contact` y hay botones que abren correo, teléfono y WhatsApp con Intents.
 
-### Business Partner (rol 2 — alcance futuro)
+### Business Partner (rol 2)
 
-**US-18 · Crear oferta geolocalizada** *(Won't)*
+**US-18 · Crear oferta geolocalizada** *(Must)*
 Como Business Partner quiero crear ofertas geolocalizadas para promocionar mi negocio.
+- **CA:** el formulario valida nombre y título, usa la ubicación GPS actual y publica con `POST /offers`; la oferta aparece en "Mis ofertas" y en el mapa de los Explorers.
 
-**US-19 · Métricas de publicaciones** *(Won't)*
+**US-19 · Métricas de publicaciones** *(Should)*
 Como Business Partner quiero consultar métricas de mis publicaciones para medir su alcance.
+- **CA:** el dashboard muestra total de ofertas y vistas desde `GET /partner/metrics`, con estados de carga y error con reintento.
+
+**US-20 · Aviso push de ofertas nuevas** *(Must)*
+Como Explorer quiero recibir una notificación cuando un negocio publica una oferta para enterarme a tiempo.
+- **CA:** el dispositivo se registra en la API al iniciar sesión y se desasocia al cerrarla; al tocar la notificación se abre el detalle de la oferta.
 
 ---
 
@@ -170,18 +178,18 @@ Como Business Partner quiero consultar métricas de mis publicaciones para medir
 
 | Prioridad | Historias |
 | --- | --- |
-| **Must** (MVP) | US-01, US-02, US-03, US-04, US-07, US-08, US-09, US-11, US-12, US-14, US-16 |
-| **Should** | US-05, US-06, US-10, US-13, US-15, US-17 |
+| **Must** (MVP) | US-01, US-02, US-03, US-04, US-07, US-08, US-09, US-11, US-12, US-14, US-15, US-16, US-18, US-20 |
+| **Should** | US-05, US-06, US-10, US-13, US-17, US-19 |
 | **Could** | — |
-| **Won't** (backlog) | US-18, US-19 (Business Partner) |
+| **Won't** (backlog) | Editar/eliminar ofertas desde la app (la API ya lo permite), subir fotos de lugares al servidor, ranking entre exploradores |
 
-> El **MVP entregado** implementa las historias **Must** del flujo Explorer (recorrido, guardado de lugar y descubrimiento/proximidad), con las historias *Should* parcialmente cubiertas (Historial y Estadísticas).
+> El **MVP entregado** implementa todas las historias **Must** de ambos roles con datos reales de la API, y las *Should* (historial, estadísticas, detalle, contacto y métricas).
 
 ---
 
 ## 6. Wireframes (historias Must)
 
-Los wireframes de referencia están en la carpeta de diseños generados con **Stitch** (`stitch_andara_gps_tracker_ui/`), en modo claro y oscuro, y siguen el **Andara Design System**:
+Los wireframes de baja fidelidad y el diseño final de cada pantalla están en el **Reporte de diseño de interfaz** (`docs/reporte_diseno/`, capítulos 3.1 y 4.1):
 
 | Pantalla | Historia |
 | --- | --- |
@@ -194,6 +202,7 @@ Los wireframes de referencia están en la carpeta de diseños generados con **St
 | 5. Estadísticas | US-06 |
 | 6. Perfil y ajustes | US-16 |
 | 7. Permisos y estados | US-16 |
+| 8. Mi negocio / Crear oferta | US-18, US-19 |
 | 2b. Descubrir mapa | US-11, US-13 |
 
 ---
@@ -203,7 +212,7 @@ Los wireframes de referencia están en la carpeta de diseños generados con **St
 - **Pantallas obligatorias:** Login ✅ · Register ✅ · Contáctame ✅.
 - **Roles:** mínimo 2 (Explorer ✅ · Business Partner ✅ — dashboard, crear ofertas y métricas).
 - **Hardware:** mínimo 3 tipos ✅ (GPS, podómetro, cámara + vibración y sonido).
-- **Notificaciones push (FCM):** ✅ código completo (servicio, canal y permiso); requiere `google-services.json` real.
+- **Notificaciones push (FCM):** ✅ proyecto Firebase `andara-30cdd`; registro del dispositivo en la API y envío con Firebase Admin SDK al publicar una oferta.
 
 ---
 
@@ -220,16 +229,17 @@ Los wireframes de referencia están en la carpeta de diseños generados con **St
 | Sesión (DataStore detrás de abstracción) | Sí | ✅ |
 | Inyección de dependencias Hilt | Sí | ✅ |
 | Room (SQLite) | Sí | ✅ |
-| Notificaciones Push (FCM) | Sí | ✅ (código; requiere `google-services.json` real) |
+| Notificaciones Push (FCM) | Sí | ✅ |
 | Hardware | Sí | ✅ |
 | Git + GitHub (commits frecuentes) | Sí | ✅ |
 | Version Catalog (`libs.versions.toml`) | Sí | ✅ |
 
 ---
 
-## 9. Backend y API REST (previsto)
+## 9. Backend y API REST
 
-- La app consumirá una **API REST propia** (Node/Express, Spring Boot, FastAPI o Ktor) desplegada con **HTTPS**.
-- Autenticación con **JWT**; las peticiones envían `Authorization: Bearer <token>` mediante un **interceptor de OkHttp**.
-- Endpoints mínimos: `auth`, `users/me`, `contact`, `devices`, y CRUD de los recursos de cada proceso (recorridos, lugares, ofertas).
-- **Estado actual:** el MVP persiste en **Room** local y usa ofertas *seed*; la capa de red (Retrofit 3 + kotlinx.serialization + interceptor + sesión) está completa y, si la API no está desplegada, cae a un **fallback demo** (marcado con `TODO`) para poder probar la app.
+- **API propia en Ktor** (Kotlin) con PostgreSQL, desplegada en **AWS EC2** con HTTPS (Caddy + Let's Encrypt): `https://98-94-151-191.sslip.io/`.
+- Documentación **Swagger/OpenAPI** en `/docs`. Código en `backend/`.
+- Autenticación con **JWT**; la app envía `Authorization: Bearer <token>` con un **interceptor de OkHttp**. Cada endpoint protegido valida el rol (**401** sin token, **403** rol incorrecto o recurso ajeno) y los errores responden `{"error":{"code","message"}}`.
+- Endpoints: `auth`, `users/me`, `contact`, `devices` y CRUD de `routes` (Proceso 1), `places` (Proceso 2) y `offers` (Proceso 3), más `offers/{id}/views` y `partner/metrics`.
+- La app usa **Room como caché**: muestra los datos sin conexión y sincroniza con la API al volver la red.

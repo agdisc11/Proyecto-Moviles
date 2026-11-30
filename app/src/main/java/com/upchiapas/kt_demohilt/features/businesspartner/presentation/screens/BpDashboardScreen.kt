@@ -1,5 +1,7 @@
 package com.upchiapas.kt_demohilt.features.businesspartner.presentation.screens
 
+import com.upchiapas.kt_demohilt.ui.components.feedback.ErrorState
+import com.upchiapas.kt_demohilt.ui.components.feedback.LoadingState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -78,10 +80,25 @@ fun BpDashboardScreen(
                 leadingIcon = Icons.Outlined.Add,
             )
             Text("Mis ofertas", style = MaterialTheme.typography.titleMedium)
+            if (uiState.error != null && uiState.offers.isNotEmpty()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Sin conexión: mostrando datos guardados.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.weight(1f),
+                    )
+                    AndaraButton("Reintentar", onClick = viewModel::refresh, style = AndaraButtonStyle.Text)
+                }
+            }
         }
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            if (uiState.offers.isEmpty()) {
+            if (uiState.offers.isEmpty() && uiState.isLoading) {
+                LoadingState()
+            } else if (uiState.offers.isEmpty() && uiState.error != null) {
+                ErrorState(uiState.error!!, onRetry = viewModel::refresh)
+            } else if (uiState.offers.isEmpty()) {
                 EmptyState(
                     icon = Icons.Outlined.LocalOffer,
                     title = "Aún no tienes ofertas",

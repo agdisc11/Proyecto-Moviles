@@ -24,4 +24,17 @@ interface RouteDao {
 
     @Update
     suspend fun update(route: RouteEntity)
+
+    /** Recorridos terminados que aún no se suben a la API. */
+    @Query("SELECT * FROM routes WHERE status = 'COMPLETED' AND remoteId IS NULL")
+    suspend fun getUnsynced(): List<RouteEntity>
+
+    @Query("UPDATE routes SET remoteId = :remoteId WHERE id = :id")
+    suspend fun setRemoteId(id: Long, remoteId: Long)
+
+    @Query("SELECT remoteId FROM routes WHERE remoteId IS NOT NULL")
+    suspend fun getRemoteIds(): List<Long>
+
+    @Query("DELETE FROM routes")
+    suspend fun deleteAll()
 }

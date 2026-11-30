@@ -13,6 +13,14 @@ data class RegisterRequestDto(
     val name: String,
     val email: String,
     val password: String,
+    /** EXPLORER | BUSINESS_PARTNER */
+    val role: String,
+)
+
+@Serializable
+data class DeviceRequestDto(
+    val token: String,
+    val platform: String = "android",
 )
 
 @Serializable
