@@ -140,7 +140,10 @@ fun AppNavHost(
                     SavePlaceScreen(onNavigate = { route -> navController.navigate(route) })
                 }
                 composable(Routes.HISTORY) {
-                    HistoryScreen(onBack = { navController.popBackStack() })
+                    HistoryScreen(
+                        onBack = { navController.popBackStack() },
+                        onNavigate = { route -> navController.navigate(route) },
+                    )
                 }
                 composable(Routes.STATS) {
                     StatsScreen(onBack = { navController.popBackStack() })
