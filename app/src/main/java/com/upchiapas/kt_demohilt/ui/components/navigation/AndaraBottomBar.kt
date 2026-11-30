@@ -24,13 +24,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.upchiapas.kt_demohilt.ui.theme.CoralInk
 import com.upchiapas.kt_demohilt.ui.theme.PillShape
 import com.upchiapas.kt_demohilt.ui.theme.RoundShape
-import com.upchiapas.kt_demohilt.ui.theme.WarmSand
 
 enum class AndaraTab(val icon: ImageVector, val label: String) {
     Home(Icons.Outlined.Home, "Inicio"),
@@ -39,10 +38,7 @@ enum class AndaraTab(val icon: ImageVector, val label: String) {
     Profile(Icons.Outlined.Person, "Perfil"),
 }
 
-/**
- * Barra inferior flotante en píldora naranja con botón central ámbar (iniciar/pausar recorrido).
- * Deja `Spacing.bottomBarClearance` libre en el contenido de la pantalla.
- */
+
 @Composable
 fun AndaraBottomBar(
     selected: AndaraTab?,
@@ -62,14 +58,14 @@ fun AndaraBottomBar(
         TabItem(AndaraTab.Discover, selected, onTabSelected)
         Box(
             modifier = Modifier.offset(y = (-6).dp).size(56.dp).shadow(6.dp, RoundShape)
-                .clip(RoundShape).background(MaterialTheme.colorScheme.secondary)
+                .clip(RoundShape).background(MaterialTheme.colorScheme.secondaryContainer)
                 .clickable(role = Role.Button, onClick = onRouteButtonClick),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 if (recording) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                 contentDescription = if (recording) "Pausar recorrido" else "Iniciar recorrido",
-                tint = MaterialTheme.colorScheme.onSecondary,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.size(28.dp),
             )
         }
@@ -83,13 +79,13 @@ private fun TabItem(tab: AndaraTab, selected: AndaraTab?, onSelected: (AndaraTab
     val active = tab == selected
     Box(
         modifier = Modifier.size(44.dp).clip(RoundShape)
-            .background(if (active) WarmSand else androidx.compose.ui.graphics.Color.Transparent)
+            .background(if (active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
             .clickable(role = Role.Tab) { onSelected(tab) },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             tab.icon, contentDescription = tab.label,
-            tint = if (active) CoralInk else MaterialTheme.colorScheme.onPrimary,
+            tint = if (active) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.size(22.dp),
         )
     }

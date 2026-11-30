@@ -24,12 +24,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.upchiapas.kt_demohilt.core.ui.formatSteps
-import com.upchiapas.kt_demohilt.ui.theme.AmberGold
-import com.upchiapas.kt_demohilt.ui.theme.CoralSunset
-import com.upchiapas.kt_demohilt.ui.theme.PastelLime
+import com.upchiapas.kt_demohilt.ui.theme.AvocadoCream
+import com.upchiapas.kt_demohilt.ui.theme.Delltone
+import com.upchiapas.kt_demohilt.ui.theme.GreenJujube
 import com.upchiapas.kt_demohilt.ui.theme.TabularNumbers
 
-/** Anillo de progreso diario del Dashboard ("8,420 · Meta: 10,000"). Anima en 600 ms. */
 @Composable
 fun StepsRing(
     steps: Int,
@@ -53,7 +52,7 @@ fun StepsRing(
             drawArc(track, -90f, 360f, false, topLeft, arc, style = Stroke(stroke, cap = StrokeCap.Round))
             rotate(-90f) {
                 drawArc(
-                    brush = Brush.sweepGradient(listOf(PastelLime, AmberGold, CoralSunset)),
+                    brush = Brush.sweepGradient(listOf(AvocadoCream, GreenJujube, Delltone)),
                     startAngle = 0f, sweepAngle = 360f * progress, useCenter = false,
                     topLeft = topLeft, size = arc, style = Stroke(stroke, cap = StrokeCap.Round),
                 )
