@@ -49,7 +49,6 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private const val STEP_GOAL = 10_000
 
 private fun greetingForHour(hour: Int) = when {
     hour < 12 -> "Buenos días"
@@ -71,7 +70,7 @@ fun DashboardScreen(
     }
     val firstName = uiState.userName.substringBefore(" ").trim()
     val title = if (firstName.isEmpty()) "¡$greeting!" else "¡$greeting, $firstName!"
-    val goalPercent = (uiState.steps * 100 / STEP_GOAL).coerceAtMost(100)
+    val goalPercent = (uiState.steps * 100 / uiState.stepGoal.coerceAtLeast(1)).coerceAtMost(100)
 
     Box(
         Modifier.fillMaxSize().background(
@@ -92,7 +91,7 @@ fun DashboardScreen(
             }
 
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                StepsRing(steps = uiState.steps, goal = STEP_GOAL, icon = Icons.Outlined.DirectionsWalk)
+                StepsRing(steps = uiState.steps, goal = uiState.stepGoal, icon = Icons.Outlined.DirectionsWalk)
             }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {

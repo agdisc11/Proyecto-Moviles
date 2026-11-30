@@ -19,8 +19,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import com.upchiapas.kt_demohilt.core.settings.SettingsManager
 
-private const val DAILY_GOAL_STEPS = 10_000
+
 private val LOCALE = Locale.forLanguageTag("es-MX")
 
 enum class StatsPeriod(val label: String) {
@@ -87,7 +88,7 @@ private fun buildDaily(routes: List<Route>, now: ZonedDateTime): Built {
     return Built(buckets, now.hour / 4, goal = null, elapsedDays = null)
 }
 
-private fun buildWeekly(routes: List<Route>, now: ZonedDateTime): Built {
+private fun buildWeekly(routes: List<Route>, now: ZonedDateTime, goal: Int): Built {
     val today = now.toLocalDate()
     val monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
     val labels = listOf("L", "M", "X", "J", "V", "S", "D")
@@ -101,7 +102,7 @@ private fun buildWeekly(routes: List<Route>, now: ZonedDateTime): Built {
         }
         bucketOf(labels[i], title, routes.filter { it.startAt().toLocalDate() == day })
     }
-    return Built(buckets, today.dayOfWeek.value - 1, goal = DAILY_GOAL_STEPS, elapsedDays = today.dayOfWeek.value)
+    return Built(buckets, today.dayOfWeek.value - 1, goal = goal, elapsedDays = today.dayOfWeek.value)
 }
 
 private fun buildMonthly(routes: List<Route>, now: ZonedDateTime): Built {
@@ -129,17 +130,20 @@ private fun buildMonthly(routes: List<Route>, now: ZonedDateTime): Built {
 @HiltViewModel
 class StatsViewModel @Inject constructor(
     observeRouteHistory: ObserveRouteHistoryUseCase,
-) : ViewModel() {
+    settingsManager: SettingsManager,
+    ) : ViewModel() {
 
     private val period = MutableStateFlow(StatsPeriod.WEEKLY)
     private val selected = MutableStateFlow<Int?>(null)
 
-    val uiState: StateFlow<StatsUiState> = combine(observeRouteHistory(), period, selected) { history, p, sel ->
+    val uiState: StateFlow<StatsUiState> = combine(
+        observeRouteHistory(), period, selected, settingsManager.settings,
+        ) { history, p, sel, settings ->
         val routes = history.filter { it.status == RouteStatus.COMPLETED }
         val now = ZonedDateTime.now()
         val built = when (p) {
             StatsPeriod.DAILY -> buildDaily(routes, now)
-            StatsPeriod.WEEKLY -> buildWeekly(routes, now)
+            StatsPeriod.WEEKLY -> buildWeekly(routes, now, settings.stepGoal,)
             StatsPeriod.MONTHLY -> buildMonthly(routes, now)
         }
         val totalSteps = built.buckets.sumOf { it.steps }
