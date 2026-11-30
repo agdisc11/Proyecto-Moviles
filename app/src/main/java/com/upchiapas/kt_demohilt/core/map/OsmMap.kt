@@ -65,7 +65,7 @@ fun OsmMap(
                 mapView.overlays.add(
                     Polyline(mapView).apply {
                         setPoints(routePoints.map { it.toOsm() })
-                        outlinePaint.color = Color.rgb(159, 174, 71) // lime olive
+                        outlinePaint.color = Color.rgb(0x4D, 0x6B, 0x0A)
                         outlinePaint.strokeWidth = 8f
                     },
                 )

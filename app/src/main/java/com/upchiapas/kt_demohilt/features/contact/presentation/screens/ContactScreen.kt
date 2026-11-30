@@ -4,42 +4,43 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.outlined.Call
+import androidx.compose.material.icons.outlined.Chat
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.upchiapas.kt_demohilt.features.contact.presentation.viewmodels.ContactViewModel
+import com.upchiapas.kt_demohilt.ui.components.buttons.AndaraButton
+import com.upchiapas.kt_demohilt.ui.components.cards.AndaraCard
+import com.upchiapas.kt_demohilt.ui.components.inputs.AndaraTextField
+import com.upchiapas.kt_demohilt.ui.components.navigation.AndaraTopBar
+import com.upchiapas.kt_demohilt.ui.components.settings.SettingsDivider
+import com.upchiapas.kt_demohilt.ui.components.settings.SettingsSection
+import com.upchiapas.kt_demohilt.ui.components.settings.SettingsValueRow
+import com.upchiapas.kt_demohilt.ui.theme.Spacing
 
 private const val CONTACT_EMAIL = "contacto@andara.app"
 private const val CONTACT_PHONE = "+529610000000"
 private const val CONTACT_WHATSAPP = "529610000000"
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ContactScreen(
     onBack: () -> Unit,
@@ -48,120 +49,96 @@ fun ContactScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(
-                title = { Text("Contáctame") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Atrás")
-                    }
-                },
-            )
-        },
-    ) { innerPadding ->
+    fun open(intent: Intent) {
+        runCatching { context.startActivity(intent) }
+    }
+
+    Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
+        AndaraTopBar(title = "Contáctame", onBack = onBack)
+
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(20.dp),
+            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())
+                .padding(horizontal = Spacing.pageMargin),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            OutlinedTextField(
+            Text(
+                "¿Tienes dudas o sugerencias? Escríbenos y te respondemos pronto.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            AndaraTextField(
                 value = uiState.name,
                 onValueChange = viewModel::onNameChange,
-                label = { Text("Nombre") },
-                singleLine = true,
-                isError = uiState.nameError != null,
-                supportingText = { uiState.nameError?.let { Text(it) } },
+                label = "Nombre",
+                leadingIcon = Icons.Outlined.Person,
+                errorMessage = uiState.nameError,
                 modifier = Modifier.fillMaxWidth(),
             )
-            OutlinedTextField(
+            AndaraTextField(
                 value = uiState.email,
                 onValueChange = viewModel::onEmailChange,
-                label = { Text("Correo") },
-                singleLine = true,
-                isError = uiState.emailError != null,
-                supportingText = { uiState.emailError?.let { Text(it) } },
+                label = "Correo",
+                leadingIcon = Icons.Outlined.Email,
+                keyboardType = KeyboardType.Email,
+                errorMessage = uiState.emailError,
                 modifier = Modifier.fillMaxWidth(),
             )
-            OutlinedTextField(
+            AndaraTextField(
                 value = uiState.message,
                 onValueChange = viewModel::onMessageChange,
-                label = { Text("Mensaje") },
+                label = "Mensaje",
+                singleLine = false,
                 minLines = 4,
-                isError = uiState.messageError != null,
-                supportingText = { uiState.messageError?.let { Text(it) } },
+                errorMessage = uiState.messageError,
                 modifier = Modifier.fillMaxWidth(),
             )
 
             if (uiState.isSent) {
-                Text(
-                    "¡Mensaje enviado!",
-                    color = MaterialTheme.colorScheme.secondary,
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
-            if (uiState.error != null) {
-                Text(
-                    uiState.error.orEmpty(),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-
-            Button(
-                onClick = viewModel::send,
-                enabled = !uiState.isLoading,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                if (uiState.isLoading) {
-                    CircularProgressIndicator(modifier = Modifier.width(20.dp))
-                } else {
-                    Text("Enviar mensaje")
+                AndaraCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                ) {
+                    Text(
+                        "¡Mensaje enviado!",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    )
+                    Text(
+                        "Gracias por escribirnos. Te responderemos pronto.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    )
                 }
             }
-
-            Spacer(Modifier.height(8.dp))
-            Text("También puedes contactarnos por:", style = MaterialTheme.typography.labelSmall)
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                OutlinedButton(
-                    onClick = {
-                        runCatching {
-                            context.startActivity(
-                                Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$CONTACT_EMAIL")),
-                            )
-                        }
-                    },
-                    modifier = Modifier.weight(1f),
-                ) { Text("Correo") }
-                OutlinedButton(
-                    onClick = {
-                        runCatching {
-                            context.startActivity(
-                                Intent(Intent.ACTION_DIAL, Uri.parse("tel:$CONTACT_PHONE")),
-                            )
-                        }
-                    },
-                    modifier = Modifier.weight(1f),
-                ) { Text("Llamar") }
-                OutlinedButton(
-                    onClick = {
-                        runCatching {
-                            context.startActivity(
-                                Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$CONTACT_WHATSAPP")),
-                            )
-                        }
-                    },
-                    modifier = Modifier.weight(1f),
-                ) { Text("WhatsApp") }
+            uiState.error?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
+
+            SettingsSection("También puedes contactarnos por") {
+                SettingsValueRow(
+                    icon = Icons.Outlined.Email, label = "Correo", value = CONTACT_EMAIL,
+                    onClick = { open(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$CONTACT_EMAIL"))) },
+                )
+                SettingsDivider()
+                SettingsValueRow(
+                    icon = Icons.Outlined.Call, label = "Llamar", value = CONTACT_PHONE,
+                    onClick = { open(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$CONTACT_PHONE"))) },
+                )
+                SettingsDivider()
+                SettingsValueRow(
+                    icon = Icons.Outlined.Chat, label = "WhatsApp", value = null,
+                    onClick = { open(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$CONTACT_WHATSAPP"))) },
+                )
+            }
+        }
+
+        Column(Modifier.padding(horizontal = Spacing.pageMargin, vertical = Spacing.md).navigationBarsPadding()) {
+            AndaraButton(
+                text = "Enviar mensaje",
+                onClick = viewModel::send,
+                modifier = Modifier.fillMaxWidth(),
+                loading = uiState.isLoading,
+            )
         }
     }
 }

@@ -44,8 +44,8 @@ import com.upchiapas.kt_demohilt.ui.components.buttons.AndaraButton
 import com.upchiapas.kt_demohilt.ui.components.buttons.AndaraButtonStyle
 import com.upchiapas.kt_demohilt.ui.components.cards.StatTile
 import com.upchiapas.kt_demohilt.ui.components.chips.AndaraStatusPill
-import com.upchiapas.kt_demohilt.ui.theme.AmberGold
-import com.upchiapas.kt_demohilt.ui.theme.LimeOlive
+import com.upchiapas.kt_demohilt.ui.theme.GreenJujube
+import com.upchiapas.kt_demohilt.ui.theme.OliveDeep
 import com.upchiapas.kt_demohilt.ui.theme.PillShape
 import com.upchiapas.kt_demohilt.ui.theme.SheetShape
 import com.upchiapas.kt_demohilt.ui.theme.Spacing
@@ -85,8 +85,8 @@ fun LiveMapScreen(
     val route = uiState.route
     val elapsedSeconds = route?.let { ((now - it.startTime) / 1000L).coerceAtLeast(0L).toInt() } ?: 0
     val (statusText, statusColor) = when {
-        uiState.isRecording -> "GPS activo · En curso" to LimeOlive
-        uiState.isPaused -> "En pausa" to AmberGold
+        uiState.isRecording -> "GPS activo · En curso" to GreenJujube
+        uiState.isPaused -> "En pausa" to OliveDeep
         else -> "Listo para empezar" to MaterialTheme.colorScheme.outline
     }
 

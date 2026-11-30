@@ -17,5 +17,11 @@ object Routes {
     const val BP_DASHBOARD = "bp_dashboard"
     const val CREATE_OFFER = "create_offer"
 
+    const val PLACE_DETAIL = "place_detail/{kind}/{id}"
+    const val KIND_OFFER = "offer"
+    const val KIND_PLACE = "place"
+
+    fun placeDetail(kind: String, id: Long): String = "place_detail/$kind/$id"
+
     fun routeSummary(routeId: Long): String = "route_summary/$routeId"
 }

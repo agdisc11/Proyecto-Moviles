@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.upchiapas.kt_demohilt.ui.theme.PillShape
 
-/** Chip de filtro en píldora: seleccionado = naranja (primary), normal = lima suave. */
 @Composable
 fun AndaraChip(
     label: String,
@@ -42,7 +41,6 @@ fun AndaraChip(
     }
 }
 
-/** Etiqueta pequeña no interactiva: "2x1 Café", "-15%", "Guardado", "Oferta activa". */
 @Composable
 fun AndaraBadge(text: String, modifier: Modifier = Modifier) {
     Text(
@@ -50,7 +48,7 @@ fun AndaraBadge(text: String, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onTertiaryContainer,
         modifier = modifier.clip(PillShape)
-            .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f))
+            .background(MaterialTheme.colorScheme.tertiaryContainer)
             .padding(horizontal = 10.dp, vertical = 3.dp),
     )
 }

@@ -1,26 +1,28 @@
 package com.upchiapas.kt_demohilt.features.businesspartner.presentation.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.LocalOffer
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,8 +30,14 @@ import com.upchiapas.kt_demohilt.core.navigation.Routes
 import com.upchiapas.kt_demohilt.features.auth.presentation.viewmodels.SessionViewModel
 import com.upchiapas.kt_demohilt.features.businesspartner.presentation.viewmodels.BpDashboardViewModel
 import com.upchiapas.kt_demohilt.features.explorer.domain.entities.Offer
+import com.upchiapas.kt_demohilt.ui.components.buttons.AndaraButton
+import com.upchiapas.kt_demohilt.ui.components.buttons.AndaraButtonStyle
+import com.upchiapas.kt_demohilt.ui.components.cards.AndaraCard
+import com.upchiapas.kt_demohilt.ui.components.cards.StatTile
+import com.upchiapas.kt_demohilt.ui.components.chips.AndaraBadge
+import com.upchiapas.kt_demohilt.ui.components.feedback.EmptyState
+import com.upchiapas.kt_demohilt.ui.theme.Spacing
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BpDashboardScreen(
     onNavigate: (String) -> Unit,
@@ -38,47 +46,56 @@ fun BpDashboardScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(
-                title = { Text("Mi negocio") },
-                actions = {
-                    OutlinedButton(onClick = sessionViewModel::logout) { Text("Salir") }
-                },
-            )
-        },
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.pageMargin, vertical = Spacing.md),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                MetricCard("Ofertas", "${uiState.metrics.totalOffers}", Modifier.weight(1f))
-                MetricCard("Vistas", "${uiState.metrics.totalViews}", Modifier.weight(1f))
+            Column {
+                Text("Mi negocio", style = MaterialTheme.typography.headlineLarge)
+                Text(
+                    "Administra tus ofertas",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            Button(
+            AndaraButton("Salir", onClick = sessionViewModel::logout, style = AndaraButtonStyle.Text)
+        }
+
+        Column(
+            modifier = Modifier.padding(horizontal = Spacing.pageMargin),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                MetricTile(Icons.Outlined.LocalOffer, "Ofertas", "${uiState.metrics.totalOffers}", Modifier.weight(1f))
+                MetricTile(Icons.Outlined.Visibility, "Vistas", "${uiState.metrics.totalViews}", Modifier.weight(1f))
+            }
+            AndaraButton(
+                "Crear oferta",
                 onClick = { onNavigate(Routes.CREATE_OFFER) },
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Crear oferta") }
-
+                leadingIcon = Icons.Outlined.Add,
+            )
             Text("Mis ofertas", style = MaterialTheme.typography.titleMedium)
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (uiState.offers.isEmpty()) {
-                    item { Text("Aún no tienes ofertas.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                }
-                items(uiState.offers, key = { "bp-offer-${it.id}" }) { offer ->
-                    OfferCard(offer)
+        }
+
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            if (uiState.offers.isEmpty()) {
+                EmptyState(
+                    icon = Icons.Outlined.LocalOffer,
+                    title = "Aún no tienes ofertas",
+                    message = "Crea la primera para que los exploradores te encuentren.",
+                )
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize().navigationBarsPadding(),
+                    contentPadding = PaddingValues(horizontal = Spacing.pageMargin, vertical = Spacing.md),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    items(uiState.offers, key = { "bp-offer-${it.id}" }) { offer ->
+                        BpOfferCard(offer)
+                    }
                 }
             }
         }
@@ -86,25 +103,41 @@ fun BpDashboardScreen(
 }
 
 @Composable
-private fun MetricCard(title: String, value: String, modifier: Modifier = Modifier) {
-    Card(
-        modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-    ) {
-        Column(Modifier.padding(20.dp)) {
-            Text(value, style = MaterialTheme.typography.headlineLarge)
-            Text(title, style = MaterialTheme.typography.labelSmall)
-        }
+private fun MetricTile(icon: ImageVector, label: String, value: String, modifier: Modifier = Modifier) {
+    AndaraCard(modifier) {
+        StatTile(
+            value = value, label = label, icon = icon,
+            modifier = Modifier.fillMaxWidth(),
+            valueStyle = MaterialTheme.typography.headlineLarge,
+        )
     }
 }
 
 @Composable
-private fun OfferCard(offer: Offer) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Text(offer.title, style = MaterialTheme.typography.titleMedium)
-            Text(offer.businessName, style = MaterialTheme.typography.labelSmall)
-            Text(offer.description, style = MaterialTheme.typography.bodyMedium)
+private fun BpOfferCard(offer: Offer) {
+    AndaraCard(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                offer.title, style = MaterialTheme.typography.titleMedium,
+                maxLines = 1, modifier = Modifier.weight(1f),
+            )
+            AndaraBadge("${offer.radiusMeters.toInt()} m")
+        }
+        Text(
+            offer.businessName,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (offer.description.isNotBlank()) {
+            Text(
+                offer.description,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 8.dp),
+            )
         }
     }
 }
