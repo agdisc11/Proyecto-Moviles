@@ -62,7 +62,7 @@ class PlaceDetailViewModel @Inject constructor(
             offers.firstOrNull { it.id == id }?.let {
                 PlaceDetail(
                     isOffer = true, name = it.businessName, headline = it.title, description = it.description,
-                    photoUri = null, latitude = it.latitude, longitude = it.longitude,
+                    photoUri = it.photoUrl, latitude = it.latitude, longitude = it.longitude,
                     distanceMeters = distanceTo(it.latitude, it.longitude), radiusMeters = it.radiusMeters,
                 )
             }

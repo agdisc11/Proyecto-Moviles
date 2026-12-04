@@ -7,5 +7,6 @@ import jakarta.inject.Inject
 class CreateOfferUseCase @Inject constructor(
     private val repository: PartnerRepository,
 ) {
-    suspend operator fun invoke(offer: Offer): Result<Offer> = repository.createOffer(offer)
+    suspend operator fun invoke(offer: Offer, photoUri: String? = null): Result<Offer> =
+        repository.createOffer(offer, photoUri)
 }

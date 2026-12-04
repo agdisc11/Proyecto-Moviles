@@ -1,5 +1,6 @@
 package com.andara.api
 
+import io.ktor.server.http.content.staticFiles
 import com.andara.api.config.AppConfig
 import com.andara.api.db.DatabaseFactory
 import com.andara.api.error.configureErrors
@@ -53,7 +54,9 @@ fun Application.module(config: AppConfig, push: PushService) {
         authRoutes(jwt)
         contactRoutes()
         deviceRoutes()
-        offerRoutes(push)
+        val uploads = java.io.File(config.uploadsDir).apply { mkdirs() }
+        staticFiles("/uploads", uploads)
+        offerRoutes(push, uploads)
         explorerRoutes()
     }
 }

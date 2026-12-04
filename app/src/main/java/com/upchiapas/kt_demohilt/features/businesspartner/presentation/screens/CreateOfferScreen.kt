@@ -1,5 +1,20 @@
 package com.upchiapas.kt_demohilt.features.businesspartner.presentation.screens
 
+import com.upchiapas.kt_demohilt.ui.components.buttons.AndaraButtonStyle
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,6 +51,10 @@ fun CreateOfferScreen(
     viewModel: CreateOfferViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    // Selector de fotos del sistema: no requiere permiso de almacenamiento.
+    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) viewModel.onPhotoPicked(uri.toString())
+    }
 
     LaunchedEffect(uiState.isCreated) {
         if (uiState.isCreated) onBack()
@@ -54,6 +73,38 @@ fun CreateOfferScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Box(
+                modifier = Modifier.fillMaxWidth().height(160.dp).clip(MaterialTheme.shapes.extraLarge)
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .clickable { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                contentAlignment = Alignment.Center,
+            ) {
+                if (uiState.photoUri != null) {
+                    AsyncImage(
+                        model = uiState.photoUri,
+                        contentDescription = "Foto del local",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(Icons.Outlined.AddPhotoAlternate, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp))
+                        Text("Agregar foto del local", style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            "Se muestra en el detalle de la oferta",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            if (uiState.photoUri != null) {
+                AndaraButton(
+                    "Cambiar foto",
+                    onClick = { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                    style = AndaraButtonStyle.Text,
+                )
+            }
             AndaraTextField(
                 value = uiState.businessName,
                 onValueChange = viewModel::onBusinessNameChange,

@@ -33,6 +33,7 @@ deploy/                   # Dockerfile, docker-compose (API + Postgres + Caddy H
 | GET | `/offers`, `/offers/{id}` | cualquiera | 3 |
 | POST / PUT / DELETE | `/offers`, `/offers/{id}` | BUSINESS_PARTNER (dueño) | 3 |
 | GET | `/offers/mine`, `/partner/metrics` | BUSINESS_PARTNER | 3 |
+| POST | `/offers/{id}/photo` | BUSINESS_PARTNER (dueño), multipart JPG/PNG ≤ 5 MB | 3 |
 | POST | `/offers/{id}/views` | EXPLORER | 3 |
 | GET / POST / PUT / DELETE | `/routes`, `/routes/{id}` | EXPLORER (dueño) | 1 |
 | GET / POST / PUT / DELETE | `/places`, `/places/{id}` | EXPLORER (dueño) | 2 |
@@ -42,7 +43,7 @@ Evento de negocio con push: al publicar una oferta (`POST /offers`) se notifica 
 ## Ejecutar y probar
 
 ```bash
-./gradlew test          # 8 pruebas de integración (H2 en memoria, push falso)
+./gradlew test          # 9 pruebas de integración (H2 en memoria, push falso)
 ./gradlew buildFatJar   # build/libs/andara-api.jar
 ```
 

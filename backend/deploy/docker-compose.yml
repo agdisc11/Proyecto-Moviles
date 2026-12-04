@@ -24,8 +24,10 @@ services:
     environment:
       DB_URL: jdbc:postgresql://db:5432/andara
       FIREBASE_CREDENTIALS: ${FIREBASE_CREDENTIALS:-}
+      UPLOADS_DIR: /data/uploads
     volumes:
       - ./secrets:/secrets:ro
+      - uploads:/data/uploads
 
   caddy:
     image: caddy:2-alpine
@@ -42,4 +44,5 @@ services:
 
 volumes:
   pgdata:
+  uploads:
   caddy_data:

@@ -6,7 +6,8 @@ import kotlinx.coroutines.flow.Flow
 
 interface PartnerRepository {
 
-    suspend fun createOffer(offer: Offer): Result<Offer>
+    /** Publica la oferta y, si hay foto (Uri local), la sube a la API. */
+    suspend fun createOffer(offer: Offer, photoUri: String? = null): Result<Offer>
 
     fun observeOffers(): Flow<List<Offer>>
 

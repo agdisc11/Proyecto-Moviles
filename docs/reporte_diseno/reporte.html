@@ -145,7 +145,7 @@ tr:nth-child(even) td { background: #F7FBF4; }
       <div><b>Docente</b>Rocío Crystal Hernández Camacho</div>
       <div><b>Asignatura</b>Análisis y diseño</div>
       <div><b>Unidad</b>3 · Reporte de diseño (RD)</div>
-      <div><b>Fecha</b>1 de diciembre de 2026 · Tuxtla Gutiérrez, Chiapas</div>
+      <div><b>Fecha</b>3 de diciembre de 2026 · Tuxtla Gutiérrez, Chiapas</div>
     </div>
   </div>
 </section>
@@ -166,7 +166,7 @@ tr:nth-child(even) td { background: #F7FBF4; }
   <p>Andara atiende a esos dos actores con un mismo producto:</p>
   <ul>
     <li><b>Explorer</b> (persona que camina): registra recorridos con GPS y podómetro, guarda lugares con fotografía y ubicación, consulta su historial y estadísticas, y recibe avisos cuando se acerca a un lugar guardado o a una oferta.</li>
-    <li><b>Business Partner</b> (negocio local): publica ofertas geolocalizadas con un radio de aviso y consulta cuántas ofertas tiene activas y su alcance.</li>
+    <li><b>Business Partner</b> (negocio local): publica ofertas geolocalizadas con la <b>foto de su local</b> y un radio de aviso, y consulta cuántas ofertas tiene y cuántas veces se han visto.</li>
   </ul>
   <p>Para entender el problema hay que considerar tres ideas: (1) caminar es una actividad cotidiana con un valor de salud que la gente quiere medir; (2) el descubrimiento de lugares es casual y se pierde si no se registra en el momento; y (3) la cercanía física es la mejor oportunidad para que un negocio local gane un cliente, siempre que el aviso llegue en el momento y lugar correctos.</p>
 
@@ -366,7 +366,7 @@ tr:nth-child(even) td { background: #F7FBF4; }
   <div class="tree">
     <div class="node">Andara</div>
     <div class="level">
-      <div class="col"><b>Acceso (común)</b><div>Login · elección de rol</div><div>Registro</div><div>Permisos</div></div>
+      <div class="col"><b>Acceso (común)</b><div>Login</div><div>Registro con elección de rol</div><div>Permisos (y Ajustes si se bloquean)</div></div>
     </div>
     <div class="level">
       <div class="col"><b>Explorer · Inicio</b><div>Anillo de pasos y meta</div><div>Calorías, distancia, % meta</div><div>Ofertas “Cerca de ti”</div></div>
@@ -376,7 +376,7 @@ tr:nth-child(even) td { background: #F7FBF4; }
       <div class="col"><b>Explorer · Perfil</b><div>Guardados e historial</div><div>Metas diarias</div><div>Preferencias y tema</div><div>Contáctame</div><div>Cerrar sesión</div></div>
     </div>
     <div class="level">
-      <div class="col"><b>Business Partner · Mi negocio</b><div>Métricas: ofertas y vistas</div><div>Lista “Mis ofertas”</div><div>Crear oferta (nombre, título, descripción, radio)</div><div>Salir</div></div>
+      <div class="col"><b>Business Partner · Mi negocio</b><div>Métricas: ofertas y vistas</div><div>Lista “Mis ofertas”</div><div>Crear oferta (foto del local, nombre, título, descripción, radio)</div><div>Push a Explorers al publicar</div><div>Salir</div></div>
     </div>
   </div>
   <h3>Contenido por pantalla clave</h3>
@@ -386,19 +386,20 @@ tr:nth-child(even) td { background: #F7FBF4; }
     <tr><td>Mapa en vivo</td><td>Ruta, estado del GPS, distancia, tiempo y pasos.</td><td>Pausar / Finalizar</td></tr>
     <tr><td>Descubrir</td><td>Marcadores de ofertas y lugares, distancia a cada uno.</td><td>Ver detalle / Cómo llegar</td></tr>
     <tr><td>Guardar lugar</td><td>Vista de cámara, nombre y nota.</td><td>Capturar foto / Guardar</td></tr>
-    <tr><td>Mi negocio</td><td>Total de ofertas, vistas y lista de ofertas.</td><td>Crear oferta</td></tr>
+    <tr><td>Mi negocio</td><td>Total de ofertas, vistas y lista de ofertas con su foto.</td><td>Crear oferta</td></tr>
+    <tr><td>Crear oferta</td><td>Foto del local, datos de la oferta y radio de aviso.</td><td>Publicar oferta</td></tr>
   </table>
 
   <h2 id="s3-3">3.3 Flujo de recorrido</h2>
   <p>Flujos de usuario de los tres procesos de negocio y del acceso. Los recuadros amarillos representan decisiones del usuario o del sistema; el primer paso va en verde oscuro y el resultado en verde claro.</p>
   <h3>Acceso y elección de rol</h3>
-  <div class="flow"><div class="s start">Abrir app</div><span class="a">→</span><div class="s dec">¿Sesión guardada?</div><span class="a">→ No →</span><div class="s">Login: elige Explorer o Business</div><span class="a">→</span><div class="s dec">¿Tiene cuenta?</div><span class="a">→ No →</span><div class="s">Registro</div><span class="a">→</span><div class="s">Permisos</div><span class="a">→</span><div class="s dec">¿Rol?</div><span class="a">→</span><div class="s end">Inicio Explorer / Mi negocio</div></div>
+  <div class="flow"><div class="s start">Abrir app</div><span class="a">→</span><div class="s dec">¿Sesión guardada?</div><span class="a">→ No →</span><div class="s">Login: elige Explorer o Business</div><span class="a">→</span><div class="s dec">¿Tiene cuenta?</div><span class="a">→ No →</span><div class="s">Registro: elige rol</div><span class="a">→</span><div class="s">Permisos</div><span class="a">→</span><div class="s dec">¿Rol?</div><span class="a">→</span><div class="s end">Inicio Explorer / Mi negocio</div></div>
   <h3>Proceso 1 · Gestión de recorridos</h3>
   <div class="flow"><div class="s start">Inicio</div><span class="a">→</span><div class="s">Iniciar recorrido</div><span class="a">→</span><div class="s">Mapa en vivo (GPS + podómetro)</div><span class="a">→</span><div class="s dec">¿Pausar?</div><span class="a">→</span><div class="s">Pausado / Reanudar</div><span class="a">→</span><div class="s">Finalizar</div><span class="a">→</span><div class="s">Resumen</div><span class="a">→</span><div class="s end">Historial y Estadísticas</div></div>
   <h3>Proceso 2 · Guardado de lugares</h3>
   <div class="flow"><div class="s start">Mapa en vivo</div><span class="a">→</span><div class="s">Guardar lugar</div><span class="a">→</span><div class="s">Ubicación GPS automática</div><span class="a">→</span><div class="s">Capturar foto</div><span class="a">→</span><div class="s">Nombre y nota</div><span class="a">→</span><div class="s">Guardar (vibración + sonido)</div><span class="a">→</span><div class="s end">Historial · Lugares guardados</div></div>
   <h3>Proceso 3 · Descubrimiento y promoción de ofertas</h3>
-  <div class="flow"><div class="s start">Business: Mi negocio</div><span class="a">→</span><div class="s">Crear oferta con radio</div><span class="a">→</span><div class="s">Publicar</div><span class="a">→</span><div class="s">Explorer camina</div><span class="a">→</span><div class="s dec">¿Dentro del radio?</div><span class="a">→ Sí →</span><div class="s">Aviso (vibración, sonido, notificación)</div><span class="a">→</span><div class="s">Detalle de oferta</div><span class="a">→</span><div class="s end">Cómo llegar</div></div>
+  <div class="flow"><div class="s start">Business: Mi negocio</div><span class="a">→</span><div class="s">Crear oferta: foto del local + radio</div><span class="a">→</span><div class="s">Publicar (push a Explorers)</div><span class="a">→</span><div class="s">Explorer camina o toca el push</div><span class="a">→</span><div class="s dec">¿Dentro del radio?</div><span class="a">→ Sí →</span><div class="s">Aviso (vibración, sonido, notificación)</div><span class="a">→</span><div class="s">Detalle de oferta</div><span class="a">→</span><div class="s end">Cómo llegar</div></div>
 </section>
 
 <!-- ============ 4. DISEÑO FINAL ============ -->
@@ -409,16 +410,16 @@ tr:nth-child(even) td { background: #F7FBF4; }
   <h2 id="s4-1">4.1 Diseño final de cada una de las funcionalidades</h2>
 
   <div class="feature"><h3>Acceso: inicio de sesión y registro</h3>
-    <div class="row two"><div class="shot"><img src="capturas/01_login.png"><span>Login con elección de rol</span></div><div class="shot"><img src="capturas/02b_registro_errores.png"><span>Registro con validación</span></div>
-    <div><span class="tag">US-14</span><span class="tag">US-15</span><p>El usuario elige su perfil con dos tarjetas grandes (Explorer o Business) y el botón principal cambia su texto según el rol (“Entrar como Explorer”). Los campos llevan ícono y etiqueta arriba, y la contraseña se puede mostrar u ocultar.</p><p>El registro valida en el ViewModel y muestra el error debajo de cada campo en rojo, con mensajes claros (“El correo es obligatorio”, “La contraseña debe tener al menos 6 caracteres”). Los círculos de fondo en verde y menta dan identidad sin distraer.</p></div></div></div>
+    <div class="row two"><div class="shot"><img src="capturas/01_login.png"><span>Login</span></div><div class="shot"><img src="capturas/02_registro.png"><span>Registro con elección de rol</span></div>
+    <div><span class="tag">US-14</span><span class="tag">US-15</span><p>En el <b>registro</b> el usuario elige su perfil con dos tarjetas grandes (Explorer o Business); el rol queda guardado en su cuenta y, al iniciar sesión, cada rol entra a sus propias pantallas. Los campos llevan ícono y etiqueta arriba, y la contraseña se puede mostrar u ocultar.</p><p>Los formularios validan antes de enviar y muestran el error debajo de cada campo en rojo, con mensajes claros (“El correo es obligatorio”, “Ya existe una cuenta con ese correo”). Los círculos de fondo en verde y menta dan identidad sin distraer.</p></div></div></div>
 
   <div class="feature"><h3>Permisos</h3>
     <div class="row"><div class="shot"><img src="capturas/03_permisos.png"><span>Permisos necesarios</span></div>
-    <div><span class="tag">US-16</span><p>Antes de pedir cada permiso, la pantalla explica para qué se usa: ubicación para trazar recorridos, actividad física para contar pasos, cámara para fotografiar lugares y notificaciones para avisar de ofertas cercanas. Cada fila muestra su estado (pendiente o concedido) con una marca verde.</p><p>Este diseño responde al riesgo detectado en el mapa de recorrido: abandonar la app cuando pide permisos sin contexto.</p></div></div></div>
+    <div><span class="tag">US-16</span><p>Antes de pedir cada permiso, la pantalla explica para qué se usa: ubicación para trazar recorridos, actividad física para contar pasos, cámara para fotografiar lugares y notificaciones para avisar de ofertas cercanas. Cada fila muestra su estado (pendiente o concedido) con una marca verde.</p><p>Si el usuario rechaza un permiso de forma permanente, la pantalla lo explica y cambia el botón a <b>“Abrir Ajustes”</b>, con la opción “Continuar sin estos permisos”. Este diseño responde al riesgo detectado en el mapa de recorrido: abandonar la app cuando pide permisos sin contexto.</p></div></div></div>
 
   <div class="feature"><h3>Inicio (Explorer)</h3>
     <div class="row two"><div class="shot"><img src="capturas/04_dashboard.png"><span>Inicio en tema claro</span></div><div class="shot"><img src="capturas/17_dashboard_oscuro.png"><span>Inicio en tema oscuro</span></div>
-    <div><span class="tag">US-01</span><span class="tag alt">Meta diaria</span><p>Saludo con la fecha y el nombre del usuario. El elemento central es el <b>anillo de pasos</b> frente a la meta diaria (configurable en el perfil), con tres métricas debajo: calorías, distancia y porcentaje de la meta.</p><p>El botón “Iniciar recorrido” es la acción principal; abajo, “Cerca de ti” muestra las ofertas próximas en tarjetas con desplazamiento horizontal. La barra inferior flotante tiene el botón central destacado para iniciar un recorrido desde cualquier pestaña.</p></div></div></div>
+    <div><span class="tag">US-01</span><span class="tag alt">Meta diaria</span><p>Saludo con la fecha y el nombre del usuario. El elemento central es el <b>anillo de pasos</b> frente a la meta diaria (configurable en el perfil), con tres métricas debajo: calorías, distancia y porcentaje de la meta.</p><p>El botón “Iniciar recorrido” es la acción principal; abajo, “Cerca de ti” muestra las ofertas próximas en tarjetas con desplazamiento horizontal, con la <b>foto del local</b> cuando el negocio la subió; al tocar una tarjeta se abre su detalle. La barra inferior flotante tiene el botón central destacado para iniciar un recorrido desde cualquier pestaña.</p></div></div></div>
 
   <div class="feature"><h3>Recorrido: mapa en vivo y resumen</h3>
     <div class="row two"><div class="shot"><img src="capturas/07_mapa_vivo.png"><span>Mapa en vivo</span></div><div class="shot"><img src="capturas/08_resumen.png"><span>Resumen del recorrido</span></div>
@@ -434,7 +435,7 @@ tr:nth-child(even) td { background: #F7FBF4; }
 
   <div class="feature"><h3>Descubrir y detalle de oferta</h3>
     <div class="row two"><div class="shot"><img src="capturas/05_descubrir.png"><span>Mapa de descubrimiento</span></div><div class="shot"><img src="capturas/06_detalle_lugar.png"><span>Detalle de oferta</span></div>
-    <div><span class="tag">US-11</span><span class="tag">US-12</span><span class="tag">US-13</span><p>Mapa de la ciudad con marcadores de ofertas y lugares guardados. Arriba hay un buscador y filtros (Todo, Ofertas, Guardados); abajo, tarjetas con el negocio, la oferta y la distancia, ordenadas de la más cercana a la más lejana.</p><p>El detalle muestra el negocio, la distancia, la oferta vigente con su radio de aviso y la ubicación, con el botón “Cómo llegar”.</p></div></div></div>
+    <div><span class="tag">US-11</span><span class="tag">US-12</span><span class="tag">US-13</span><p>Mapa de la ciudad con marcadores de ofertas y lugares guardados. Arriba hay un buscador y filtros (Todo, Ofertas, Guardados); abajo, tarjetas con el negocio, la oferta y la distancia, ordenadas de la más cercana a la más lejana.</p><p>El detalle usa la <b>foto del local</b> como encabezado y muestra el negocio, la distancia, la oferta vigente con su radio de aviso y la ubicación, con el botón “Cómo llegar”. Si el negocio no subió foto, se muestra un ícono de tienda sobre fondo menta.</p></div></div></div>
 
   <div class="feature"><h3>Estadísticas</h3>
     <div class="row"><div class="shot"><img src="capturas/11_estadisticas.png"><span>Estadísticas semanales</span></div>
@@ -450,7 +451,11 @@ tr:nth-child(even) td { background: #F7FBF4; }
 
   <div class="feature"><h3>Business Partner: Mi negocio y crear oferta</h3>
     <div class="row two"><div class="shot"><img src="capturas/14_bp_dashboard.png"><span>Mi negocio</span></div><div class="shot"><img src="capturas/15_crear_oferta.png"><span>Crear oferta</span></div>
-    <div><span class="tag alt">US-18</span><span class="tag alt">US-19</span><p>El segundo rol tiene su propio destino. “Mi negocio” muestra dos métricas (ofertas y vistas), el botón “Crear oferta” y la lista de ofertas con su radio de aviso en una píldora.</p><p>Crear oferta es un formulario corto (nombre del negocio, título, descripción y radio en metros) con una explicación del radio, pensado para que el negocio publique en menos de dos minutos (hipótesis H4).</p></div></div></div>
+    <div><span class="tag alt">US-18</span><span class="tag alt">US-19</span><p>El segundo rol tiene su propio destino. “Mi negocio” muestra dos métricas (ofertas y vistas), el botón “Crear oferta” y la lista de ofertas con su foto y su radio de aviso en una píldora.</p><p>Crear oferta empieza con un área para <b>agregar la foto del local</b> (selector de fotos del sistema, sin pedir acceso a toda la galería) seguida de un formulario corto: nombre del negocio, título, descripción y radio en metros. La ubicación se toma del GPS del local. Está pensado para que el negocio publique en menos de dos minutos (hipótesis H4).</p></div></div></div>
+
+  <div class="feature"><h3>Notificación de oferta nueva</h3>
+    <div class="row"><div class="shot"><img src="capturas/18_push.png" style="width:62mm"><span>Push en el panel de notificaciones</span></div>
+    <div><span class="tag">US-20</span><p>Cuando un negocio publica una oferta, los Explorers reciben una notificación con el título de la oferta y el nombre del negocio, en el canal propio “Notificaciones de Andara”. Al tocarla, la app abre directamente el <b>detalle de esa oferta</b>.</p><p>El permiso de notificaciones se pide en la pantalla de permisos, junto con su explicación, y puede desactivarse desde el perfil.</p></div></div></div>
 
   <h2 id="s4-2">4.2 Guía de estilo</h2>
   <h3>Principios</h3>
@@ -530,7 +535,7 @@ tr:nth-child(even) td { background: #F7FBF4; }
   <p>El diseño de Andara partió de un problema concreto: la caminata diaria no se registra ni se aprovecha, y los negocios locales no logran llegar a quien ya está cerca de ellos. La auditoría competitiva mostró que las aplicaciones existentes cubren por separado la actividad física, la navegación o los check-ins, pero no unen la caminata con el descubrimiento de ofertas locales; ese es el espacio que ocupa Andara.</p>
   <p>El mapa de empatía, las buyer personas y los mapas de recorrido permitieron convertir los dolores de los usuarios en decisiones de diseño: una meta diaria visible en el inicio, métricas grandes durante la caminata, guardar un lugar con foto en una sola pantalla, avisos solo dentro de un radio y un formulario corto para que el negocio publique ofertas. Los wireframes, la arquitectura de la información y los flujos aseguraron que cada rol tenga destinos propios y que los tres procesos de negocio se recorran de inicio a fin.</p>
   <p>El diseño final, implementado en Jetpack Compose con Material 3, aplica una guía de estilo propia (paleta verde y menta, Plus Jakarta Sans, formas redondeadas y componentes reutilizables) con tema claro y oscuro, lo que da coherencia visual a todas las pantallas.</p>
-  <p>Como siguientes pasos, el equipo aplicará la encuesta, las entrevistas y la prueba de usabilidad planteadas en la investigación para validar las hipótesis H1 a H4 y ajustar las buyer personas, y conectará la aplicación a su API REST para que las ofertas y métricas del Business Partner provengan de datos reales.</p>
+  <p>La aplicación ya funciona con datos reales de su API: los negocios publican ofertas con la foto de su local, los exploradores las descubren en el mapa y reciben una notificación al publicarse. Como siguientes pasos, el equipo aplicará la encuesta, las entrevistas y la prueba de usabilidad planteadas en la investigación para validar las hipótesis H1 a H4 y ajustar las buyer personas con resultados reales.</p>
 </section>
 
 </body>

@@ -34,7 +34,7 @@ Plataforma móvil de **exploración urbana y promoción local** para Android nat
 
 ### Business Partner
 - **Dashboard** con métricas reales de la API (ofertas y vistas) y listado de ofertas.
-- **Crear oferta** geolocalizada con la ubicación GPS actual del local; al publicarla, la API envía un push a los Explorers.
+- **Crear oferta** geolocalizada con la **foto del local** (selector de fotos del sistema) y la ubicación GPS actual; al publicarla, la API envía un push a los Explorers. La foto se muestra en el detalle y en las tarjetas de ofertas.
 
 ### Datos y modo sin conexión
 - Ofertas, recorridos y lugares se guardan en la **API**; **Room** funciona como caché: las pantallas muestran los datos guardados sin conexión y se sincronizan al volver la red (`NetworkMonitor`).
@@ -126,7 +126,7 @@ API propia en **Ktor** (carpeta [`backend/`](backend/README.md)), desplegada en 
 - **URL**: `https://98-94-151-191.sslip.io/` (configurable en `core/network/ApiConfig.kt`).
 - **Documentación Swagger**: https://98-94-151-191.sslip.io/docs
 - JWT con autorización por rol en cada endpoint (401 sin token, 403 con rol incorrecto o recurso ajeno).
-- Endpoints: `auth/register`, `auth/login`, `users/me`, `contact`, `devices`, CRUD de `offers` (Proceso 3), `routes` (Proceso 1) y `places` (Proceso 2), `offers/{id}/views` y `partner/metrics`.
+- Endpoints: `auth/register`, `auth/login`, `users/me`, `contact`, `devices`, CRUD de `offers` (Proceso 3), `routes` (Proceso 1) y `places` (Proceso 2), `offers/{id}/photo` (foto del local, multipart), `offers/{id}/views` y `partner/metrics`.
 
 ---
 

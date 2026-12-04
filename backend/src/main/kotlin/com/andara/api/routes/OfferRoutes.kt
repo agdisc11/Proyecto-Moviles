@@ -1,5 +1,12 @@
 package com.andara.api.routes
 
+import java.util.UUID
+import java.io.File
+import kotlinx.io.readByteArray
+import io.ktor.utils.io.readRemaining
+import io.ktor.server.request.receiveMultipart
+import io.ktor.http.content.forEachPart
+import io.ktor.http.content.PartData
 import com.andara.api.db.Devices
 import com.andara.api.db.Offers
 import com.andara.api.db.Users
@@ -53,6 +60,7 @@ private fun ResultRow.toOfferDto() = OfferDto(
     views = this[Offers.views],
     active = this[Offers.active],
     createdAt = this[Offers.createdAt],
+    photoUrl = this[Offers.photoUrl],
 )
 
 private fun OfferRequest.validate() {
@@ -60,6 +68,8 @@ private fun OfferRequest.validate() {
     if (latitude !in -90.0..90.0 || longitude !in -180.0..180.0) throw badRequest("Coordenadas inválidas")
     if (radiusMeters !in 20.0..5_000.0) throw badRequest("El radio debe estar entre 20 y 5000 metros")
 }
+
+private const val MAX_PHOTO_BYTES = 5L * 1024 * 1024
 
 private fun ApplicationCall.offerId(): Long = parameters["id"]?.toLongOrNull() ?: throw badRequest("Id inválido")
 
@@ -70,7 +80,7 @@ private suspend fun ownedOffer(id: Long, ownerId: Long): ResultRow = dbQuery {
     row
 }
 
-fun Route.offerRoutes(push: PushService) {
+fun Route.offerRoutes(push: PushService, uploadsDir: File) {
     val pushScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     authenticate(AUTH_JWT) {
@@ -166,6 +176,37 @@ fun Route.offerRoutes(push: PushService) {
                     }
                     Offers.selectAll().where { Offers.id eq id }.single().toOfferDto()
                 }
+                call.respond(offer)
+            }
+
+            /** Business Partner sube la foto de su local (multipart, campo "photo", JPG/PNG ≤ 5 MB). */
+            post("/{id}/photo") {
+                val me = call.requireRole(Role.BUSINESS_PARTNER)
+                val id = call.offerId()
+                val old = ownedOffer(id, me.id)[Offers.photoUrl]
+                var saved: String? = null
+                call.receiveMultipart(formFieldLimit = MAX_PHOTO_BYTES).forEachPart { part ->
+                    if (part is PartData.FileItem && part.name == "photo" && saved == null) {
+                        val ext = when (part.contentType?.contentSubtype) {
+                            "jpeg", "jpg" -> "jpg"
+                            "png" -> "png"
+                            else -> throw badRequest("La foto debe ser JPG o PNG")
+                        }
+                        val bytes = part.provider().readRemaining().readByteArray()
+                        if (bytes.isEmpty()) throw badRequest("La foto está vacía")
+                        val dir = File(uploadsDir, "offers").apply { mkdirs() }
+                        val name = "$id-${UUID.randomUUID().toString().take(8)}.$ext"
+                        File(dir, name).writeBytes(bytes)
+                        saved = "/uploads/offers/$name"
+                    }
+                    part.dispose()
+                }
+                val url = saved ?: throw badRequest("Falta el archivo 'photo'")
+                val offer = dbQuery {
+                    Offers.update({ Offers.id eq id }) { it[photoUrl] = url }
+                    Offers.selectAll().where { Offers.id eq id }.single().toOfferDto()
+                }
+                old?.let { File(uploadsDir, it.removePrefix("/uploads/")).delete() }
                 call.respond(offer)
             }
 

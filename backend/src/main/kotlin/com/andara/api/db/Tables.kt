@@ -39,6 +39,8 @@ object Offers : LongIdTable("offers") {
     val longitude = double("longitude")
     val radiusMeters = double("radius_meters")
     val views = long("views").default(0)
+    /** Ruta pública de la foto del local (p. ej. /uploads/offers/12-ab12.jpg). */
+    val photoUrl = varchar("photo_url", 300).nullable()
     val active = bool("active").default(true)
     val createdAt = long("created_at")
 }

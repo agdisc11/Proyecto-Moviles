@@ -41,6 +41,7 @@ enum class Role { EXPLORER, BUSINESS_PARTNER }
     val views: Long,
     val active: Boolean,
     val createdAt: Long,
+    val photoUrl: String? = null,
 )
 @Serializable data class PartnerMetricsDto(val totalOffers: Int, val activeOffers: Int, val totalViews: Long)
 

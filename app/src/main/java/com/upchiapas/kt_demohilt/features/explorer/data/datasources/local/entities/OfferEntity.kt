@@ -15,4 +15,5 @@ data class OfferEntity(
     /** Id del Business Partner dueño (viene de la API). */
     val ownerId: String = "",
     val views: Long = 0,
+    val photoUrl: String? = null,
 )

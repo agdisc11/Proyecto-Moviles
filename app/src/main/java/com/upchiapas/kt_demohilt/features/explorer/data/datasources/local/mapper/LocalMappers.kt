@@ -74,6 +74,7 @@ fun OfferEntity.toDomain(): Offer = Offer(
     latitude = latitude,
     longitude = longitude,
     radiusMeters = radiusMeters,
+    photoUrl = photoUrl,
 )
 
 fun Offer.toEntity(): OfferEntity = OfferEntity(
@@ -84,4 +85,5 @@ fun Offer.toEntity(): OfferEntity = OfferEntity(
     latitude = latitude,
     longitude = longitude,
     radiusMeters = radiusMeters,
+    photoUrl = photoUrl,
 )

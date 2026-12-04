@@ -155,8 +155,8 @@ fun DashboardScreen(
                             name = offer.businessName,
                             subtitle = offer.title,
                             badge = null,
-                            imageUrl = null,
-                            onClick = { onNavigate(Routes.DISCOVER) },
+                            imageUrl = offer.photoUrl,
+                            onClick = { onNavigate(Routes.placeDetail(Routes.KIND_OFFER, offer.id)) },
                             modifier = Modifier.width(170.dp),
                         )
                     }

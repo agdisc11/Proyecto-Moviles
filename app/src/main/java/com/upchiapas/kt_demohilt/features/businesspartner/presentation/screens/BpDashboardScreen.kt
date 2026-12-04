@@ -1,5 +1,10 @@
 package com.upchiapas.kt_demohilt.features.businesspartner.presentation.screens
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import com.upchiapas.kt_demohilt.ui.components.feedback.ErrorState
 import com.upchiapas.kt_demohilt.ui.components.feedback.LoadingState
 import androidx.compose.foundation.layout.Arrangement
@@ -133,6 +138,15 @@ private fun MetricTile(icon: ImageVector, label: String, value: String, modifier
 @Composable
 private fun BpOfferCard(offer: Offer) {
     AndaraCard(Modifier.fillMaxWidth()) {
+        offer.photoUrl?.let { url ->
+            AsyncImage(
+                model = url,
+                contentDescription = "Foto de ${offer.businessName}",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().height(120.dp).clip(MaterialTheme.shapes.large),
+            )
+            Spacer(Modifier.height(10.dp))
+        }
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,

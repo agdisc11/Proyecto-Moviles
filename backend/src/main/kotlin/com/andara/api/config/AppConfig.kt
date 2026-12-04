@@ -12,6 +12,8 @@ data class AppConfig(
     val jwtExpiresHours: Long,
     /** Ruta al JSON de la cuenta de servicio de Firebase; vacío = push deshabilitado. */
     val firebaseCredentials: String?,
+    /** Carpeta donde se guardan las fotos subidas. */
+    val uploadsDir: String = "uploads",
 ) {
     companion object {
         fun fromEnv(env: Map<String, String> = System.getenv()): AppConfig = AppConfig(
@@ -24,6 +26,7 @@ data class AppConfig(
             jwtAudience = env["JWT_AUDIENCE"] ?: "andara-app",
             jwtExpiresHours = env["JWT_EXPIRES_HOURS"]?.toLongOrNull() ?: 24L * 30,
             firebaseCredentials = env["FIREBASE_CREDENTIALS"]?.takeIf { it.isNotBlank() },
+            uploadsDir = env["UPLOADS_DIR"] ?: "uploads",
         )
     }
 }

@@ -34,7 +34,7 @@ Caminar no solo mueve el cuerpo: **descubre la ciudad y conecta a las personas c
 | Descubrir ofertas y establecimientos en el mapa | ✅ | — |
 | Consultar historial y estadísticas personales | ✅ | — |
 | Gestionar permisos y perfil | ✅ | ✅ |
-| Crear / editar ofertas geolocalizadas | — | ✅ |
+| Crear ofertas geolocalizadas con foto del local | — | ✅ |
 | Consultar métricas de publicaciones (ofertas y vistas) | — | ✅ |
 | Recibir push de ofertas nuevas | ✅ | — |
 
@@ -162,7 +162,7 @@ Como usuario quiero enviar una consulta de contacto para resolver dudas.
 
 **US-18 · Crear oferta geolocalizada** *(Must)*
 Como Business Partner quiero crear ofertas geolocalizadas para promocionar mi negocio.
-- **CA:** el formulario valida nombre y título, usa la ubicación GPS actual y publica con `POST /offers`; la oferta aparece en "Mis ofertas" y en el mapa de los Explorers.
+- **CA:** el formulario valida nombre y título, permite agregar la **foto del local** (`POST /offers/{id}/photo`), usa la ubicación GPS actual y publica con `POST /offers`; la oferta aparece con su foto en "Mis ofertas", en "Cerca de ti" y en el detalle que ven los Explorers.
 
 **US-19 · Métricas de publicaciones** *(Should)*
 Como Business Partner quiero consultar métricas de mis publicaciones para medir su alcance.

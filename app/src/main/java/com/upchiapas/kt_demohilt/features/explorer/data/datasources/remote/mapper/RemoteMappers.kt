@@ -1,5 +1,6 @@
 package com.upchiapas.kt_demohilt.features.explorer.data.datasources.remote.mapper
 
+import com.upchiapas.kt_demohilt.core.network.ApiConfig
 import com.upchiapas.kt_demohilt.features.explorer.data.datasources.local.entities.OfferEntity
 import com.upchiapas.kt_demohilt.features.explorer.data.datasources.local.entities.RouteEntity
 import com.upchiapas.kt_demohilt.features.explorer.data.datasources.local.entities.RoutePointEntity
@@ -23,6 +24,7 @@ fun OfferDto.toEntity() = OfferEntity(
     radiusMeters = radiusMeters,
     ownerId = ownerId,
     views = views,
+    photoUrl = photoUrl?.let { ApiConfig.BASE_URL.trimEnd('/') + it },
 )
 
 fun RouteEntity.toRequest(points: List<RoutePointEntity>) = RouteRequestDto(

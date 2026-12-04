@@ -157,6 +157,26 @@ paths:
         '204': { description: Eliminada }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /offers/{id}/photo:
+    post:
+      tags: [Ofertas (Proceso 3)]
+      summary: Subir la foto del local (BUSINESS_PARTNER dueño). JPG o PNG, máx. 5 MB.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                photo: { type: string, format: binary }
+      responses:
+        '200': { description: Oferta con photoUrl, content: { application/json: { schema: { $ref: '#/components/schemas/Offer' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /offers/{id}/views:
     post:
       tags: [Ofertas (Proceso 3)]
@@ -355,6 +375,7 @@ components:
             id: { type: integer, format: int64 }
             ownerId: { type: string }
             views: { type: integer, format: int64 }
+            photoUrl: { type: string, nullable: true, example: /uploads/offers/1-ab12cd34.jpg }
             createdAt: { type: integer, format: int64, description: epoch ms }
     PartnerMetrics:
       type: object

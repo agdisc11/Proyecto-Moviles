@@ -18,6 +18,8 @@ data class CreateOfferUiState(
     val title: String = "",
     val description: String = "",
     val radius: String = "150",
+    /** Uri local de la foto elegida (se sube al publicar). */
+    val photoUri: String? = null,
     val isLoading: Boolean = false,
     val isCreated: Boolean = false,
     val businessNameError: String? = null,
@@ -45,6 +47,8 @@ class CreateOfferViewModel @Inject constructor(
 
     fun onRadiusChange(value: String) = _uiState.update { it.copy(radius = value) }
 
+    fun onPhotoPicked(uri: String?) = _uiState.update { it.copy(photoUri = uri, error = null) }
+
     fun create() {
         val state = _uiState.value
         val businessNameError = if (state.businessName.isBlank()) "El nombre del negocio es obligatorio" else null
@@ -67,7 +71,7 @@ class CreateOfferViewModel @Inject constructor(
                 longitude = here?.longitude ?: DEFAULT_LONGITUDE,
                 radiusMeters = state.radius.toDoubleOrNull() ?: 150.0,
             )
-            createOfferUseCase(offer)
+            createOfferUseCase(offer, state.photoUri)
                 .onSuccess { _uiState.update { it.copy(isLoading = false, isCreated = true) } }
                 .onFailure { e ->
                     _uiState.update { it.copy(isLoading = false, error = e.toUserMessage()) }

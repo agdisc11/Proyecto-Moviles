@@ -17,6 +17,8 @@ data class OfferDto(
     val views: Long = 0,
     val active: Boolean = true,
     val createdAt: Long = 0,
+    /** Ruta relativa en la API, p. ej. /uploads/offers/1-ab.jpg */
+    val photoUrl: String? = null,
 )
 
 @Serializable

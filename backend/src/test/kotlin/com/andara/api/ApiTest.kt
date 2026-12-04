@@ -1,5 +1,9 @@
 package com.andara.api
 
+import io.ktor.http.HttpHeaders
+import io.ktor.http.Headers
+import io.ktor.client.request.forms.submitFormWithBinaryData
+import io.ktor.client.request.forms.formData
 import com.andara.api.config.AppConfig
 import com.andara.api.db.DatabaseFactory
 import com.andara.api.model.AuthResponse
@@ -47,6 +51,7 @@ class ApiTest {
         port = 0, dbUrl = "", dbUser = "", dbPassword = "",
         jwtSecret = "secreto-de-pruebas", jwtIssuer = "andara-api", jwtAudience = "andara-app",
         jwtExpiresHours = 1, firebaseCredentials = null,
+        uploadsDir = kotlin.io.path.createTempDirectory("andara-uploads").toString(),
     )
 
     @BeforeTest
@@ -164,6 +169,30 @@ class ApiTest {
         val place = created.body<PlaceDto>()
         assertEquals(1, client.get("/places") { bearerAuth(explorer.token) }.body<List<PlaceDto>>().size)
         assertEquals(HttpStatusCode.NoContent, client.delete("/places/${place.id}") { bearerAuth(explorer.token) }.status)
+    }
+
+    @Test
+    fun `foto de oferta - subir y servir`() = api { client ->
+        val partner = client.register("BUSINESS_PARTNER")
+        val offer = client.postJson("/offers", partner.token, offerJson).body<OfferDto>()
+        val png = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 1, 2, 3)
+        val res = client.submitFormWithBinaryData(
+            url = "/offers/${offer.id}/photo",
+            formData = formData {
+                append("photo", png, Headers.build {
+                    append(HttpHeaders.ContentType, "image/png")
+                    append(HttpHeaders.ContentDisposition, "filename=\"local.png\"")
+                })
+            },
+        ) { bearerAuth(partner.token) }
+        assertEquals(HttpStatusCode.OK, res.status)
+        val url = res.body<OfferDto>().photoUrl!!
+        assertTrue(url.startsWith("/uploads/offers/"))
+        assertEquals(HttpStatusCode.OK, client.get(url).status)
+
+        val explorer = client.register("EXPLORER")
+        val forbidden = client.submitFormWithBinaryData("/offers/${offer.id}/photo", formData { append("photo", png) }) { bearerAuth(explorer.token) }
+        assertEquals(HttpStatusCode.Forbidden, forbidden.status)
     }
 
     @Test

@@ -1,5 +1,9 @@
 package com.upchiapas.kt_demohilt.features.businesspartner.data.repositories
 
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.MultipartBody
+import okhttp3.MediaType.Companion.toMediaType
+import com.upchiapas.kt_demohilt.core.media.ImageCompressor
 import com.upchiapas.kt_demohilt.core.session.SessionManager
 import com.upchiapas.kt_demohilt.features.businesspartner.data.datasources.remote.api.PartnerApi
 import com.upchiapas.kt_demohilt.features.businesspartner.domain.entities.PartnerMetrics
@@ -24,14 +28,22 @@ class PartnerRepositoryImpl @Inject constructor(
     private val offerDao: OfferDao,
     private val partnerApi: PartnerApi,
     private val sessionManager: SessionManager,
+    private val imageCompressor: ImageCompressor,
 ) : PartnerRepository {
 
     private val metrics = MutableStateFlow(PartnerMetrics(totalOffers = 0, totalViews = 0L))
 
-    override suspend fun createOffer(offer: Offer): Result<Offer> = runCatching {
-        val created = partnerApi.createOffer(
+    override suspend fun createOffer(offer: Offer, photoUri: String?): Result<Offer> = runCatching {
+        var created = partnerApi.createOffer(
             OfferRequestDto(offer.businessName, offer.title, offer.description, offer.latitude, offer.longitude, offer.radiusMeters),
         )
+        if (photoUri != null) {
+            val jpeg = imageCompressor.toJpeg(photoUri)
+            val part = MultipartBody.Part.createFormData(
+                "photo", "local.jpg", jpeg.toRequestBody("image/jpeg".toMediaType()),
+            )
+            created = partnerApi.uploadPhoto(created.id, part)
+        }
         offerDao.upsert(created.toEntity())
         refresh()
         created.toEntity().toDomain()
